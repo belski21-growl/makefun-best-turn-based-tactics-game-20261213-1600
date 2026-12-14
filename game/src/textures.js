@@ -44,7 +44,17 @@ export function facade(seed,base='#33465e',warm=true){
     c.beginPath();c.moveTo(x,y);c.lineTo(x+12,y+15);c.moveTo(x+12,y);c.lineTo(x,y+15);c.stroke();}
    else{c.fillStyle='#0d1624';c.fillRect(x,y,12,15);}
   }
-  if(!emissive)cracks(c,w,h,rnd,5,'rgba(6,10,18,.55)');
+  if(!emissive){cracks(c,w,h,rnd,5,'rgba(6,10,18,.55)');
+   for(let i=0;i<9;i++){const x=14+rnd()*(w-50),y=30+rnd()*(h-90); // balconies + AC units
+    c.fillStyle='rgba(20,34,52,.9)';c.fillRect(x,y,34,5);
+    c.strokeStyle='rgba(160,200,230,.4)';c.lineWidth=1;
+    for(let b=0;b<6;b++){c.beginPath();c.moveTo(x+b*6,y-9);c.lineTo(x+b*6,y);c.stroke();}
+    c.fillStyle='rgba(120,150,180,.75)';c.fillRect(x+38,y-8,13,11);}
+   const gx=rnd()*w*0.6,gy=h*0.55+rnd()*h*0.3; // graffiti streak, war-tagged wall
+   c.fillStyle=['rgba(84,224,255,.5)','rgba(255,92,225,.45)','rgba(255,209,102,.5)'][seed%3];
+   for(let i=0;i<5;i++)c.fillRect(gx+i*17,gy+((i*29)%23),12,5);
+   c.fillStyle='rgba(4,6,10,.85)';c.beginPath(); // blasted hole
+   c.ellipse(w*0.72,h*0.3,26,38,0.4,0,7);c.fill();}
  };
  return{map:canvas(256,512,(c,w,h)=>draw(c,w,h,false)),
         emissiveMap:canvas(256,512,(c,w,h)=>draw(c,w,h,true))};
@@ -61,6 +71,15 @@ export function asphalt(seed){
   c.fillStyle='rgba(255,209,102,.5)';
   for(let x=10;x<w;x+=86)c.fillRect(x,h/2-4,48,8);
   c.fillStyle='rgba(120,220,255,.28)';c.fillRect(0,26,w,5);c.fillRect(0,h-31,w,5);
+  for(let i=0;i<7;i++){const x=rnd()*w,y=rnd()*h,r=26+rnd()*60; // scorch patches
+   const g=c.createRadialGradient(x,y,0,x,y,r);
+   g.addColorStop(0,'rgba(6,6,8,.72)');g.addColorStop(0.7,'rgba(90,44,20,.32)');g.addColorStop(1,'rgba(0,0,0,0)');
+   c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);}
+  c.strokeStyle='rgba(8,10,14,.55)';c.lineWidth=13; // tire tracks
+  for(const off of[-42,42]){c.beginPath();c.moveTo(-20,h*0.72+off);
+   c.bezierCurveTo(w*0.35,h*0.4+off,w*0.65,h*0.85+off,w+20,h*0.55+off);c.stroke();}
+  for(let i=0;i<260;i++){c.fillStyle=rnd()>0.6?'rgba(255,170,90,.35)':'rgba(180,205,230,.3)';
+   c.fillRect(rnd()*w,rnd()*h,3,2);} // debris flecks
  });
  t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;
 }

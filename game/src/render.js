@@ -5,6 +5,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import {G,reachable,networkLinks} from './engine.js';
 import {buildUnit,ghostOf,M,glow,mesh,box,cyl,sph} from './units3d.js';
 import {facade,asphalt,concrete,tileTop,hazard,signage,rubble,seeded as texSeed} from './textures.js';
+import {addWarzone,addBoardWar} from './warzone.js';
 
 const THEMES={
  ash:{sky:0x241832,fog:0x3a2a44,tile:'#3a4356',tile2:'#333d4e',prop:0x3c4656,sun:0xff8a3d,amb:0x7ea8d8,glow:0x54e0ff,ground:'#232936',facade:'#26303f'},
@@ -18,7 +19,7 @@ const ray=new THREE.Raycaster();
 const V=(x,y,z=0)=>new THREE.Vector3(x-4,z,y-4);
 const COND='"Noto Sans Display Condensed","Arial Narrow",sans-serif';
 const MONO='"DejaVu Sans Mono",Consolas,monospace';
-const CAM=new THREE.Vector3(14.6,6.1,14.6),LOOK=new THREE.Vector3(-0.7,0.1,-1.4);
+const CAM=new THREE.Vector3(11.4,13.8,11.4),LOOK=new THREE.Vector3(0,0,-0.5);
 
 function init(){
  const wrap=document.getElementById('wrap');
@@ -32,7 +33,7 @@ function init(){
  wrap.insertBefore(labelCv,document.getElementById('mission'));
  labelCtx=labelCv.getContext('2d');
  scene=new THREE.Scene();
- camera=new THREE.PerspectiveCamera(33,16/9,0.1,220);
+ camera=new THREE.PerspectiveCamera(36,16/9,0.1,220);
  camera.position.copy(CAM);camera.lookAt(LOOK);
  scene.add(new THREE.HemisphereLight(0x9fc4e8,0x3a2a20,0.72));
  const sun=new THREE.DirectionalLight(0xff9a4d,3.6);sun.position.set(-15,7.5,-5);
@@ -232,6 +233,7 @@ function buildEnv(th){
  const dust=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0xffd9a8,size:0.055,
   transparent:true,opacity:0.55,depthWrite:false}));
  dust.name='dust';envGroup.add(dust);
+ addWarzone(envGroup,th,rnd,G.mission);
  const starGeo=new THREE.BufferGeometry(),pts=[];
  for(let i=0;i<420;i++){const a=rnd()*Math.PI*2,e=0.25+rnd()*1.1,r=60;
   pts.push(Math.cos(a)*r*Math.cos(e),Math.sin(e)*r*0.55,Math.sin(a)*r*Math.cos(e));}
@@ -295,6 +297,7 @@ function buildBoard(th){
    rx+Math.sin(ry)*1.1+Math.cos(ry)*2.6,0.08,rz+Math.cos(ry)*1.1-Math.sin(ry)*2.6);
   ramp.rotation.y=ry;ramp.rotation.x=0.24;boardGroup.add(ramp);
  }
+ addBoardWar(boardGroup,th,drnd,G.mission);
  const rnd=seeded(G.mission*31+5);
  for(const row of G.tiles)for(const t of row){
   const h=t.elev?0.4:0.02;
@@ -305,7 +308,7 @@ function buildBoard(th){
    :new THREE.MeshBasicMaterial({color:th.glow,transparent:true,opacity:0.045,depthWrite:false});
   const tile=new THREE.Mesh(box(0.95,h,0.95),[sideM,sideM,topM,sideM,sideM,sideM]);
   tile.position.set(t.x-4,h/2-0.06,t.y-4);tile.castShadow=!!t.elev;tile.receiveShadow=true;
-  tile.receiveShadow=true;tile.userData={x:t.x,y:t.y};boardGroup.add(tile);tileMeshes.push(tile);
+  tile.userData={x:t.x,y:t.y};boardGroup.add(tile);tileMeshes.push(tile);
   const edge=new THREE.LineSegments(new THREE.EdgesGeometry(box(0.96,h+0.01,0.96)),
    new THREE.LineBasicMaterial({color:th.glow,transparent:true,opacity:t.elev?0.4:0.13}));
   edge.position.copy(tile.position);boardGroup.add(edge);
@@ -376,7 +379,7 @@ function syncUnits(dt){
  for(const u of G.units){
   if(u.hp<=0)continue;alive.add(u.uid);
   let o=unitObjs.get(u.uid);
-  if(!o){o=buildUnit(u);o.scale.setScalar(u.kind==='core'?1.5:1.18);o.position.copy(V(u.x,u.y,0.11));
+  if(!o){o=buildUnit(u);o.scale.setScalar(u.kind==='core'?1.38:1.06);o.position.copy(V(u.x,u.y,0.11));
    o.rotation.y=u.side==='player'?0.62:0.88;unitObjs.set(u.uid,o);dynGroup.add(o);}
   o.position.lerp(V(u.x,u.y,0.11),Math.min(1,dt*7));
   o.position.y=0.11+(u.kind==='core'?Math.sin(G.time*1.6)*0.07:Math.sin(G.time*2.2+u.anim)*0.018);
@@ -389,12 +392,15 @@ function syncUnits(dt){
  for(const[uid,o]of unitObjs)if(!alive.has(uid)){dynGroup.remove(o);unitObjs.delete(uid);}
  const ring=boardGroup.getObjectByName('relayRing');
  if(ring)ring.rotation.z+=dt*1.4;
- const emb=envGroup.getObjectByName('embers');
- if(emb){emb.rotation.y-=dt*0.03;emb.position.y=(G.time*0.22)%1.2;}
- const dust=envGroup.getObjectByName('dust');
- if(dust){dust.rotation.y+=dt*0.016;dust.position.y=Math.sin(G.time*0.4)*0.14;}
+ const emb=envGroup.getObjectByName('embers');if(emb){emb.rotation.y-=dt*0.03;emb.position.y=(G.time*0.22)%1.2;}
+ const dust=envGroup.getObjectByName('dust');if(dust){dust.rotation.y+=dt*0.016;dust.position.y=Math.sin(G.time*0.4)*0.14;}
  envGroup.traverse(o=>{if(o.name==='fireGlow'){const k=1+Math.sin(G.time*7+o.position.x)*0.16;
-  o.scale.set(k,k*1.25,k);}});
+  o.scale.set(k,k*1.25,k);}
+  if(o.name==='smokePuff'){const k=1+Math.sin(G.time*0.9+o.userData.phase)*0.12;o.scale.set(k,k*1.18,k);}
+  if(o.name==='searchlight')o.rotation.z=o.userData.baseTilt+Math.sin(G.time*0.35+o.position.x)*0.16;});
+ boardGroup.traverse(o=>{if(o.name==='fireGlow'){const k=1+Math.sin(G.time*7+o.position.x)*0.16;
+  o.scale.set(k,k*1.25,k);}
+  if(o.name==='smokePuff'){const k=1+Math.sin(G.time*0.9+o.userData.phase)*0.12;o.scale.set(k,k*1.18,k);}});
 }
 function flatRing(x,y,r,color,opacity=0.9,yOff=0.15){
  const ring=new THREE.Mesh(new THREE.RingGeometry(r*0.82,r,40),
@@ -467,11 +473,11 @@ function syncDyn(){
  for(const ec of G.echoes){
   const owner=G.units.find(u=>u.name===ec.of);
   const ghost=ghostOf(owner?owner.kind:'scout','#7ee7ff');
-  ghost.position.copy(V(ec.x,ec.y,0.11));ghost.rotation.y=0.62;ghost.scale.setScalar(1.18);dynGroup.add(ghost);
+  ghost.position.copy(V(ec.x,ec.y,0.11));ghost.rotation.y=0.62;ghost.scale.setScalar(1.06);dynGroup.add(ghost);
   for(let gi=1;gi<=2;gi++){const trail=ghostOf(owner?owner.kind:'scout','#7ee7ff'); // echo afterimages
    trail.traverse(n=>{if(n.isMesh)n.material.opacity=0.4-gi*0.13;});
    trail.position.copy(V(ec.x-gi*0.32,ec.y+gi*0.32,0.11));trail.rotation.y=0.62;
-   trail.scale.setScalar(1.18);dynGroup.add(trail);}
+   trail.scale.setScalar(1.06);dynGroup.add(trail);}
   dynGroup.add(flatRing(ec.x,ec.y,0.56,0x7ee7ff,0.95));
   const path=owner&&G.lastPath[owner.uid];
   if(path)for(let i=0;i<path.length;i++){
@@ -532,7 +538,7 @@ function drawLabels(){
  });
  const sorted=[...G.units].filter(u=>u.hp>0).sort((a,b)=>(a.x+a.y)-(b.x+b.y));
  for(const u of sorted){
-  const headY=u.kind==='core'?3.6:u.kind==='commander'?3.7:2.85;
+  const headY=u.kind==='core'?3.35:u.kind==='commander'?3.3:2.55;
   const p=project(V(u.x,u.y,headY));if(p.behind)continue;
   pill(c,p.x,p.y,u.name,u.side==='player'?'#54e0ff':'#ff8a7a',
    u.side==='player'?'rgba(6,26,48,.9)':'rgba(48,12,16,.9)','800 15px '+COND);
@@ -546,7 +552,7 @@ function drawLabels(){
   if(u.marked>0)pill(c,p.x,p.y-27,'MARKED +4','#52ffb8','rgba(4,36,24,.92)','800 12px '+COND);
  }
  for(const ec of G.echoes){
-  const p=project(V(ec.x,ec.y,2.9));
+  const p=project(V(ec.x,ec.y,2.6));
   pill(c,p.x,p.y,'◈ ECHO','#7ee7ff','rgba(6,32,52,.92)','800 14px '+COND);
  }
  for(const row of G.tiles)for(const t of row)if(t.cover){

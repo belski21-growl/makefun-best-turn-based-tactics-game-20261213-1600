@@ -32,7 +32,12 @@ function portrait(u){const A=u.color,visor=u.kind==='scout'?'#52ffb8':'#7ee7ff';
  <rect x="21" y="31.6" width="8" height="2" fill="${visor}"/>
  <path d="M8 44 L42 44" stroke="${A}" stroke-width="1.6"/>
  <path d="M12 36 L18 50 M38 36 L32 50" stroke="rgba(174,244,255,.5)" stroke-width="1.2"/>
- <circle cx="25" cy="39" r="5.4" fill="none" stroke="${A}" stroke-opacity=".7"/>${gear}</svg>`;}
+ <circle cx="25" cy="39" r="5.4" fill="none" stroke="${A}" stroke-opacity=".7"/>
+ <path d="M0 50 L9 40 L17 50 Z M50 50 L42 39 L34 50 Z" fill="rgba(6,18,34,.75)"/>
+ <rect x="18" y="24.4" width="6" height="1.6" fill="#ffffff" opacity=".85"/>
+ <path d="M14 18 L20 12 M36 18 L31 12" stroke="${A}" stroke-width="1.6"/>
+ <circle cx="7" cy="8" r="2" fill="${A}"/><rect x="39" y="5" width="8" height="3" fill="${A}" opacity=".8"/>
+ <path d="M6 30 L11 33 M44 30 L39 33" stroke="#dffaff" stroke-width="1.3"/>${gear}</svg>`;}
 const cv=document.getElementById('game'),c=null; // battlefield renders in WebGL (render.js)
 const $=id=>document.getElementById(id);
 let W=1280,H=720,bannerT=0;

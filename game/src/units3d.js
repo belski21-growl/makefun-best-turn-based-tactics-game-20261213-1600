@@ -140,6 +140,13 @@ function humanoid(u){
   U.add(plate(M(0xc9d9e6,0.5,0.65),0.38,0.44,0.14,0,1.18,-0.26));
   U.add(plate(glow(0xffd166,1.4),0.24,0.05,0.04,0,1.32,-0.34));
  }
+ // shared hero detail: backpack antenna, holster, chest light strips, elbow pads
+ U.add(plate(dark,0.34*bulk,0.5,0.16,0,1.18,-0.3));
+ const ant2=mesh(cyl(0.012,0.012,0.62),dark,-0.24*bulk,1.85,-0.3);ant2.rotation.z=0.18;U.add(ant2);
+ U.add(mesh(sph(0.04),glow(0x54e0ff,2.6),-0.3*bulk,2.16,-0.3));
+ U.add(plate(dark,0.13,0.3,0.09,0.3*bulk,0.62,0.1,0.15)); // thigh holster
+ U.add(plate(trim,0.05,0.2,0.04,-0.2*bulk,1.3,0.22));U.add(plate(trim,0.05,0.2,0.04,0.2*bulk,1.3,0.22));
+ for(const arm of POSE.arms)U.add(mesh(sph(0.1*bulk),accM,...arm[1])); // elbow pads
  return g;
 }
 
@@ -169,6 +176,11 @@ function striker(){
  g.add(plate(glow(0xff2e2e,2.4),0.03,1.05,0.06,0.78,0.86,0.62,0.85,0,0.45));
  for(let i=0;i<3;i++){const claw=mesh(new THREE.ConeGeometry(0.045,0.42,7),red,-0.62+i*0.13,0.62,0.52);
   claw.rotation.x=1.9;g.add(claw);} // claw hand opposite side
+ for(let i=0;i<4;i++){const tail=mesh(new THREE.ConeGeometry(0.09-i*0.015,0.34,8),body,0,0.72-i*0.13,-0.42-i*0.26);
+  tail.rotation.x=-1.25;g.add(tail);
+  g.add(mesh(sph(0.04),glow(0xff2e2e,2.2),0,0.78-i*0.13,-0.52-i*0.26));} // segmented tail
+ const cable=mesh(new THREE.TorusGeometry(0.3,0.03,8,24),dark,0.3,1.15,-0.15);
+ cable.rotation.y=0.7;g.add(cable);
  return g;
 }
 function sentinel(){
@@ -198,6 +210,11 @@ function sentinel(){
  g.add(mesh(sph(0.1),glow(0xff2e2e,2.8),0.62,1.42,0.78)); // one huge cannon arm
  for(let i=0;i<5;i++){const sp=mesh(new THREE.ConeGeometry(0.07,0.44,7),org,-0.36+i*0.18,1.86,-0.1);
   sp.rotation.x=-0.35;g.add(sp);} // crown spikes
+ for(const sd of[-1,1]){g.add(plate(dark,0.24,0.3,1.0,sd*0.52,0.16,0)); // side tracks
+  for(let i=0;i<4;i++){const w=mesh(cyl(0.1,0.1,0.07,12),org,sd*0.65,0.14,-0.36+i*0.24);
+   w.rotation.z=Math.PI/2;g.add(w);}
+  g.add(mesh(cyl(0.06,0.08,0.55,10),dark,sd*0.3,1.75,-0.28)); // exhaust stacks
+  g.add(mesh(sph(0.07),glow(0xff8a3d,2),sd*0.3,2.06,-0.28));}
  return g;
 }
 function artillery(){
@@ -224,6 +241,10 @@ function artillery(){
  g.add(mesh(sph(0.085),glow(0xff3d7e,2.6),0.58,1.82,0.32)); // asymmetric third mortar
  for(const sx of[-0.42,0.42]){const sp=mesh(new THREE.ConeGeometry(0.08,0.5,7),pink,sx,0.72,0.42);
   sp.rotation.x=0.7;g.add(sp);}
+ for(const sd of[-1,1]){const leg=mesh(cyl(0.045,0.045,0.95,8),dark,sd*0.72,0.3,-0.42);
+  leg.rotation.z=sd*0.85;g.add(leg);
+  g.add(plate(dark,0.34,0.07,0.34,sd*1.05,0.04,-0.42));} // stabilizer legs
+ g.add(plate(pink,0.7,0.08,0.08,0,0.34,0.52));
  return g;
 }
 function commander(){
@@ -251,6 +272,10 @@ function commander(){
  halo.rotation.x=Math.PI/2.4;g.add(halo);
  for(const s of[-1,1]){const cape=plate(M(0x2a1450,0.8,0.3),0.3,1.05,0.05,s*0.24,0.86,-0.3,0.14,0,s*0.1);
   g.add(cape);g.add(plate(pur,0.3,0.06,0.06,s*0.26,0.36,-0.38,0.14,0,s*0.1));} // command cape panels
+ for(const s of[-1,1])for(let i=0;i<3;i++){const claw=mesh(new THREE.ConeGeometry(0.05,0.55,7),pur,
+   s*0.62+(i-1)*0.13,0.52,0.3);claw.rotation.x=2.4;claw.rotation.z=s*0.25;g.add(claw);} // long claw hands
+ for(let i=0;i<4;i++){const sp=mesh(new THREE.ConeGeometry(0.06,0.42,7),pur,0,1.62-i*0.3,-0.3-i*0.04);
+  sp.rotation.x=-0.8;g.add(sp);} // spine spikes
  return g;
 }
 function core(){
@@ -272,6 +297,9 @@ function core(){
   const fin=plate(body,0.09,1.0,0.34,Math.cos(a)*0.68,0.82,Math.sin(a)*0.68,0,-a,Math.cos(a)*0.25);
   g.add(fin);
   g.add(mesh(sph(0.05),glow(0xff2e63,2.4),Math.cos(a)*0.78,1.34,Math.sin(a)*0.78));}
+ for(let i=0;i<8;i++){const a=i*Math.PI/4;
+  const shard=mesh(new THREE.ConeGeometry(0.11,0.52,6),pink,Math.cos(a)*1.15,2.34+Math.sin(i*2.2)*0.3,Math.sin(a)*1.15);
+  shard.rotation.z=Math.cos(a)*1.2;shard.rotation.x=-Math.sin(a)*1.2;shard.name='coreRing'+(i%3);g.add(shard);}
  return g;
 }
 export function buildUnit(u){
