@@ -18,13 +18,13 @@ const ray=new THREE.Raycaster();
 const V=(x,y,z=0)=>new THREE.Vector3(x-4,z,y-4);
 const COND='"Noto Sans Display Condensed","Arial Narrow",sans-serif';
 const MONO='"DejaVu Sans Mono",Consolas,monospace';
-const CAM=new THREE.Vector3(12.4,11.6,12.4),LOOK=new THREE.Vector3(0,0,0.1);
+const CAM=new THREE.Vector3(13.0,12.2,13.0),LOOK=new THREE.Vector3(0,0,-0.15);
 
 function init(){
  const wrap=document.getElementById('wrap');
  renderer=new THREE.WebGLRenderer({antialias:true});
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
- renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;
+ renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.38;
  renderer.domElement.id='gl';
  wrap.insertBefore(renderer.domElement,wrap.firstChild);
  labelCv=document.createElement('canvas');labelCv.id='labels';
@@ -34,13 +34,13 @@ function init(){
  scene=new THREE.Scene();
  camera=new THREE.PerspectiveCamera(34,16/9,0.1,220);
  camera.position.copy(CAM);camera.lookAt(LOOK);
- scene.add(new THREE.HemisphereLight(0xbcd8ee,0x14202e,1.05));
- const sun=new THREE.DirectionalLight(0xcfe8ff,3.1);sun.position.set(-15,7.5,-5);
+ scene.add(new THREE.HemisphereLight(0xd6ecff,0x1a2a3a,1.45));
+ const sun=new THREE.DirectionalLight(0xe8f4ff,3.6);sun.position.set(-15,7.5,-5);
  sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
  Object.assign(sun.shadow.camera,{left:-13,right:13,top:13,bottom:-13});
  sun.shadow.bias=-0.0004;scene.add(sun);scene.userData.sun=sun;
- const rim=new THREE.DirectionalLight(0xff4dc8,1.15);rim.position.set(11,5,-11);scene.add(rim);
- const fill=new THREE.PointLight(0x37c8ff,20,30,1.7);fill.position.set(0,5,4);scene.add(fill);
+ const rim=new THREE.DirectionalLight(0xff4dc8,0.5);rim.position.set(11,5,-11);scene.add(rim);
+ const fill=new THREE.PointLight(0x37c8ff,13,30,1.7);fill.position.set(0,5,4);scene.add(fill);
  envGroup=new THREE.Group();boardGroup=new THREE.Group();dynGroup=new THREE.Group();
  scene.add(envGroup,boardGroup,dynGroup);
 }
@@ -192,11 +192,11 @@ function buildEnv(th){
  wreck(-11.2,7.7,0.4,th);wreck(11.4,-7.7,-0.3,th);wreck(10.9,4.6,1.2,th);
  for(const[bx,bz]of[[-5.55,4.6],[5.55,4.9],[-4.8,-5.55],[5.55,-3.4]]){ // burning barrels, warm pools of light
   const bar=mesh(cyl(0.3,0.3,0.78,14),M(0x5c3226,0.65,0.65),bx,-0.16,bz);envGroup.add(bar);
-  const flame=mesh(new THREE.ConeGeometry(0.3,0.85,12),
-   new THREE.MeshBasicMaterial({color:0xff6a3d,transparent:true,opacity:0.75,depthWrite:false}),bx,0.62,bz);
+  const flame=mesh(new THREE.ConeGeometry(0.2,0.55,12),
+   new THREE.MeshBasicMaterial({color:0xff6a3d,transparent:true,opacity:0.5,depthWrite:false}),bx,0.45,bz);
   flame.name='fireGlow';envGroup.add(flame);
-  const core2=mesh(new THREE.ConeGeometry(0.16,0.55,10),
-   new THREE.MeshBasicMaterial({color:0xffd166,transparent:true,opacity:0.9,depthWrite:false}),bx,0.55,bz);
+  const core2=mesh(new THREE.ConeGeometry(0.11,0.38,10),
+   new THREE.MeshBasicMaterial({color:0xffd166,transparent:true,opacity:0.7,depthWrite:false}),bx,0.42,bz);
   core2.name='fireGlow';envGroup.add(core2);
 }
  for(let i=0;i<4;i++){const a=rnd()*Math.PI*2,d=3.2+rnd()*2.2; // rain puddles catching neon
@@ -246,10 +246,10 @@ function buildBoard(th){
  // continuous city terrain: battle ground flows into streets, no floating board
  const asp=asphalt(G.mission*17+4);asp.repeat.set(6,6);
  const terrain=mesh(new THREE.PlaneGeometry(30,30),
-  new THREE.MeshStandardMaterial({map:asp,roughness:0.94,metalness:0.16,emissive:0x14405e,emissiveMap:asp,emissiveIntensity:0.5}),0,-0.09,0);
+  new THREE.MeshStandardMaterial({map:asp,roughness:0.94,metalness:0.16,emissive:0x14405e,emissiveMap:asp,emissiveIntensity:0.22}),0,-0.09,0);
  terrain.rotation.x=-Math.PI/2;terrain.receiveShadow=true;boardGroup.add(terrain);
  const wash=mesh(new THREE.PlaneGeometry(30,30),
-  new THREE.MeshBasicMaterial({color:0x1d6a8a,transparent:true,opacity:0.12,depthWrite:false}),0,-0.075,0);
+  new THREE.MeshBasicMaterial({color:0x1d6a8a,transparent:true,opacity:0.05,depthWrite:false}),0,-0.075,0);
  wash.rotation.x=-Math.PI/2;wash.castShadow=false;boardGroup.add(wash); // warm scorched-earth tint
  // stairs and ramps up to the plaza edges: elevation reads as architecture
  for(const[rx,rz,ry]of[[0,5.55,0],[0,-5.55,Math.PI],[-5.55,0,Math.PI/2],[5.55,0,-Math.PI/2]]){
@@ -272,13 +272,13 @@ function buildBoard(th){
   tile.position.set(t.x-4,h/2-0.06,t.y-4);tile.castShadow=!!t.elev;tile.receiveShadow=true;
   tile.userData={x:t.x,y:t.y};boardGroup.add(tile);tileMeshes.push(tile);
   const edge=new THREE.LineSegments(new THREE.EdgesGeometry(box(0.96,h+0.01,0.96)),
-   new THREE.LineBasicMaterial({color:th.glow,transparent:true,opacity:t.elev?0.4:0.13}));
+   new THREE.LineBasicMaterial({color:th.glow,transparent:true,opacity:t.elev?0.32:0.07}));
   edge.position.copy(tile.position);boardGroup.add(edge);
   if(rnd()>0.7)boardGroup.add(mesh(cyl(0.035,0.035,0.025,8),M(0x39526e,0.4,0.9),
    t.x-4+(rnd()-0.5)*0.6,h-0.045,t.y-4+(rnd()-0.5)*0.6));
   const topY=h-0.06;
   if(t.cover){
-   const bh=t.cover===2?0.62:0.4,cz=t.y-4+0.31;
+   const bh=t.cover===2?0.5:0.32,cz=t.y-4+0.31;
    const hz=M(t.cover===2?0x2c3a4a:0x36465a,0.55,0.7);
    const barrier=new THREE.Mesh(box(0.86,bh,0.24),[hz,hz,M(0x242e3e,0.75,0.4),hz,hz,hz]);
    barrier.position.set(t.x-4,topY+bh/2,cz);barrier.castShadow=true;barrier.receiveShadow=true;
@@ -340,7 +340,7 @@ function syncUnits(dt){
  for(const u of G.units){
   if(u.hp<=0)continue;alive.add(u.uid);
   let o=unitObjs.get(u.uid);
-  if(!o){o=buildUnit(u);if(u.side==='player')o.scale.set(1.12,1.3,1.12);else o.scale.setScalar(u.kind==='core'?1.5:1.16);o.position.copy(V(u.x,u.y,0.11));
+  if(!o){o=buildUnit(u);if(u.side==='player')o.scale.set(0.94,1.22,0.94);else o.scale.setScalar(u.kind==='core'?1.38:1.02);o.position.copy(V(u.x,u.y,0.11));
    o.rotation.y=u.side==='player'?0.62:0.88;unitObjs.set(u.uid,o);dynGroup.add(o);}
   o.position.lerp(V(u.x,u.y,0.11),Math.min(1,dt*7));
   o.position.y=0.11+(u.kind==='core'?Math.sin(G.time*1.6)*0.07:Math.sin(G.time*2.2+u.anim)*0.018);
@@ -430,11 +430,11 @@ function syncDyn(){
  for(const ec of G.echoes){
   const owner=G.units.find(u=>u.name===ec.of);
   const ghost=ghostOf(owner?owner.kind:'scout','#bfefff');
-  ghost.position.copy(V(ec.x,ec.y,0.11));ghost.rotation.y=0.62;ghost.scale.set(0.85,1.15,0.85);dynGroup.add(ghost);
+  ghost.position.copy(V(ec.x,ec.y,0.11));ghost.rotation.y=0.62;ghost.scale.set(0.8,1.08,0.8);dynGroup.add(ghost);
   for(let gi=1;gi<=2;gi++){const trail=ghostOf(owner?owner.kind:'scout','#bfefff'); // echo afterimages
    trail.traverse(n=>{if(n.isMesh)n.material.opacity=0.4-gi*0.13;});
    trail.position.copy(V(ec.x-gi*0.32,ec.y+gi*0.32,0.11));trail.rotation.y=0.62;
-   trail.scale.set(0.85,1.15,0.85);dynGroup.add(trail);}
+   trail.scale.set(0.8,1.08,0.8);dynGroup.add(trail);}
   dynGroup.add(flatRing(ec.x,ec.y,0.56,0xbfefff,0.95));
   const path=owner&&G.lastPath[owner.uid];
   if(path)for(let i=0;i<path.length;i++){
