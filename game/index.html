@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SIGNAL//BREACH — The Last Signal Protocol</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#060b16;color:#eaf6ff;
+font-family:Inter,"Segoe UI",system-ui,sans-serif}
+#wrap{position:fixed;inset:0}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.panel{position:absolute;background:linear-gradient(160deg,rgba(8,22,44,.92),rgba(5,12,26,.88));
+border:1px solid rgba(64,224,255,.45);border-radius:10px;padding:10px 12px;backdrop-filter:blur(3px);
+box-shadow:0 0 18px rgba(0,180,255,.18),inset 0 0 24px rgba(0,120,255,.08)}
+h1,h2,.hd{font-family:Rajdhani,"Arial Narrow","Segoe UI",sans-serif;letter-spacing:.06em;margin:0}
+#mission{left:14px;top:12px;width:252px}#mission h2{font-size:21px;color:#7ee7ff}
+#mission .obj{font-size:13px;line-height:1.35;color:#cfeaff;margin-top:3px}
+#turnbar{left:50%;top:12px;transform:translateX(-50%);text-align:center;padding:7px 22px}
+#turnbar .phase{font-family:Rajdhani,"Arial Narrow",sans-serif;font-size:24px;font-weight:700;color:#8ff2ff}
+#turnbar .sub{font-size:12px;color:#b9dcff;font-variant-numeric:tabular-nums}
+#objective{right:14px;top:12px;width:196px;text-align:right}
+#objective .big{font-size:30px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums}
+#objective .lbl{font-size:11px;letter-spacing:.14em;color:#8fd8ff}
+#squad{left:14px;top:150px;width:196px;padding:8px}
+.card{display:flex;gap:8px;align-items:center;padding:6px 7px;border:1px solid rgba(90,200,255,.25);
+border-radius:8px;margin-bottom:6px;cursor:pointer;background:rgba(10,30,58,.55)}
+.card.sel{border-color:#54e0ff;background:rgba(14,60,96,.75);box-shadow:0 0 10px rgba(0,200,255,.35)}
+.card.done{opacity:.45}.card .face{width:34px;height:34px;border-radius:7px;flex:none;display:grid;place-items:center;
+font-family:Rajdhani,sans-serif;font-weight:700;font-size:17px;color:#04121f}
+.card .nm{font-family:Rajdhani,sans-serif;font-weight:700;font-size:16px;line-height:1}
+.card .hp{font-size:12px;font-variant-numeric:tabular-nums;color:#bfe9ff}
+.bar{height:6px;background:#12283f;border-radius:3px;margin-top:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#25d6ff,#7dffce)}
+#intent{right:14px;top:128px;width:216px;padding:8px 10px}
+#intent h3{margin:0 0 6px;font-family:Rajdhani,sans-serif;font-size:16px;color:#ff9a8a;letter-spacing:.1em}
+.irow{font-size:12.5px;line-height:1.5;color:#ffd9d2;font-variant-numeric:tabular-nums}
+.irow b{color:#fff}
+#actions{left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:8px;align-items:stretch;padding:9px}
+button{font-family:Rajdhani,"Arial Narrow",sans-serif;font-weight:700;font-size:16px;letter-spacing:.05em;
+color:#dff6ff;background:linear-gradient(180deg,#123a63,#0a2242);border:1px solid rgba(96,220,255,.55);
+border-radius:8px;padding:9px 14px;cursor:pointer}
+button:hover:not(:disabled){background:linear-gradient(180deg,#1a5288,#0e3060)}
+button:disabled{opacity:.35;cursor:default}
+button.on{background:linear-gradient(180deg,#0e7ea8,#075a80);border-color:#8ff2ff;color:#fff}
+button.warn{border-color:rgba(255,170,90,.7);color:#ffe2c4}
+#res{display:flex;flex-direction:column;justify-content:center;padding:0 8px;font-variant-numeric:tabular-nums}
+#res .r{font-size:15px;font-weight:700}#res .r span{color:#7ee7ff;font-size:19px}
+#preview{left:14px;bottom:14px;width:252px;display:none}
+#preview .dmg{font-size:34px;font-weight:800;color:#ffe28a;font-variant-numeric:tabular-nums;line-height:1}
+#preview .ln{font-size:13px;line-height:1.45;color:#d6efff}
+#log{right:14px;bottom:14px;width:250px;font-size:12.5px;line-height:1.5;color:#bfe3ff;max-height:118px;overflow:hidden}
+#banner{position:absolute;left:50%;top:16%;transform:translateX(-50%);text-align:center;pointer-events:none;
+font-family:Rajdhani,sans-serif;font-weight:700;font-size:44px;letter-spacing:.08em;color:#aef4ff;
+text-shadow:0 0 24px rgba(0,200,255,.8),0 2px 0 #03263a}
+#banner small{display:block;font-size:17px;color:#ffe2b0;letter-spacing:.18em}
+#menu{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 35%,rgba(10,50,90,.35),rgba(3,7,16,.88) 75%)}
+#menu .box{text-align:center;max-width:720px;padding:30px 44px}
+#menu h1{font-size:76px;color:#eafcff;text-shadow:0 0 34px rgba(0,200,255,.75);line-height:.95}
+#menu h1 em{font-style:normal;color:#54e0ff}
+#menu .tag{font-family:Rajdhani,sans-serif;font-size:21px;letter-spacing:.3em;color:#ffd9a0;margin:8px 0 4px}
+#menu p{color:#c4e6ff;font-size:15px;line-height:1.55}
+#menu button{font-size:21px;padding:13px 34px;margin:6px}
+#menu .mech{display:flex;gap:10px;justify-content:center;margin:16px 0 6px}
+#menu .mech div{border:1px solid rgba(96,220,255,.4);border-radius:9px;padding:9px 13px;background:rgba(8,26,50,.7);
+font-family:Rajdhani,sans-serif;font-weight:700;font-size:16px;color:#9fecff}
+#menu .mech span{display:block;font-family:Inter,sans-serif;font-weight:400;font-size:12px;color:#cfeaff;margin-top:2px}
+#over{position:absolute;inset:0;display:none;place-items:center;background:rgba(3,7,16,.72)}
+#over .box{text-align:center;padding:28px 46px}
+#over h1{font-size:56px;color:#aef4ff}#over p{color:#d6efff;font-size:16px}
+.upg{display:flex;gap:10px;justify-content:center;margin-top:14px}
+.upg button{font-size:17px;padding:14px 18px;max-width:210px;line-height:1.3}
+</style></head><body>
+<div id="wrap"><canvas id="game"></canvas>
+<div class="panel" id="mission"><h2 id="mTitle">ASHFALL OUTPOST</h2><div class="obj" id="mObj"></div></div>
+<div class="panel" id="turnbar"><div class="phase" id="phase">PLAYER PHASE</div><div class="sub" id="turnSub">TURN 1 · SENTINEL-09</div></div>
+<div class="panel" id="objective"><div class="lbl">HOSTILES LEFT</div><div class="big" id="hostiles">0</div><div class="lbl" id="relayLbl">RELAY: HOSTILE</div></div>
+<div class="panel" id="squad"></div>
+<div class="panel" id="intent"><h3>⚠ ENEMY INTENT</h3><div id="intentRows"></div></div>
+<div class="panel" id="preview"></div>
+<div class="panel" id="log"></div>
+<div class="panel" id="actions"></div>
+<div id="banner"></div>
+<div id="menu"><div class="box panel">
+<h1>SIGNAL<em>//</em>BREACH</h1><div class="tag">THE LAST SIGNAL PROTOCOL</div>
+<p>Year 2189. NEXUS has turned every defense network against humanity. You command SENTINEL-09:
+four specialists, one corrupted battlefield, one last signal.</p>
+<div class="mech"><div>SIGNAL HIJACK<span>Turn their network against them</span></div>
+<div>FRONTLINE PRESSURE<span>Cover, flank, knockback</span></div>
+<div>TEMPORAL ECHO<span>Replay a move, bait the kill</span></div></div>
+<button id="btnNew">▶ NEW CAMPAIGN</button><button id="btnCont">CONTINUE</button>
+<p style="font-size:13px">Click unit · click tile to move · ATTACK then click target · preview shows exact damage.
+3 missions + NEXUS CORE. Offline.</p>
+</div></div>
+<div id="over"><div class="box panel"><h1 id="overTitle">VICTORY</h1><p id="overText"></p><div class="upg" id="upg"></div>
+<button id="btnRestart" style="font-size:19px;padding:12px 30px;margin-top:14px">RESTART MISSION</button></div></div>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body></html>

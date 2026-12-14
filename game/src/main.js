@@ -1,0 +1,235 @@
+// SIGNAL//BREACH — input, HUD, actions, campaign flow.
+import {G,startMission,reachable,unitAt,tileAt,dist,los,previewDamage,dealDamage,explode,
+ enemyPhase,computeIntents,log,floater,fx,checkEnd,hijackTargets,relayTile} from './engine.js';
+import {MISSIONS,UPGRADES} from './data.js';
+import {draw,pick,iso} from './render.js';
+import {sfx} from './audio.js';
+const cv=document.getElementById('game'),c=cv.getContext('2d');
+const $=id=>document.getElementById(id);
+let W=1280,H=720,bannerT=0;
+function resize(){W=cv.width=innerWidth;H=cv.height=innerHeight;}
+addEventListener('resize',resize);resize();
+function banner(big,small=''){const b=$('banner');b.innerHTML=big+(small?'<small>'+small+'</small>':'');bannerT=2.4;}
+export function refresh(){
+ const m=MISSIONS[G.mission];
+ $('mTitle').textContent=m.name;$('mObj').textContent=m.objective;
+ $('phase').textContent=G.phase==='player'?'PLAYER PHASE':G.phase==='enemy'?'ENEMY PHASE':'MISSION END';
+ $('phase').style.color=G.phase==='enemy'?'#ff9a8a':'#8ff2ff';
+ $('turnSub').textContent='TURN '+G.turn+' · SENTINEL-09'+(G.mission===3?' · CORE PHASE '+G.bossPhase:'');
+ $('hostiles').textContent=G.units.filter(u=>u.side==='enemy'&&u.hp>0).length;
+ $('relayLbl').textContent='RELAY: '+(G.relayMine?'CAPTURED ✓':'HOSTILE');
+ $('squad').innerHTML=G.units.filter(u=>u.side==='player').map(u=>
+  `<div class="card ${G.sel===u?'sel':''} ${u.acted&&u.moved?'done':''}" data-uid="${u.uid}">
+   <div class="face" style="background:${u.color}">${u.name[0]}</div>
+   <div style="flex:1"><div class="nm">${u.name} ${u.hp<=0?'✕':u.acted?'✓':''}</div>
+   <div class="hp">HP ${u.hp}/${u.maxhp} · MOV ${u.move} · RNG ${u.range}</div>
+   <div class="bar"><i style="width:${Math.max(0,u.hp/u.maxhp*100)}%"></i></div></div></div>`).join('');
+ document.querySelectorAll('.card').forEach(el=>el.onclick=()=>{
+   const u=G.units.find(x=>x.uid==el.dataset.uid);if(u&&u.hp>0){G.sel=u;G.mode='move';sfx.select();refresh();}});
+ $('intentRows').innerHTML=G.units.filter(u=>u.side==='enemy'&&u.hp>0).map(e=>
+  `<div class="irow"><b>${e.name}</b> ${e.hp}HP — ${e.intent?e.intent.text:''}${e.intent&&e.intent.dmg?' · <b>'+e.intent.dmg+' dmg</b>':''}</div>`).join('')||'<div class="irow">No hostiles.</div>';
+ $('log').innerHTML=G.log.map(s=>'▸ '+s).join('<br>');
+ buildActions();
+ if(G.over)showOver();
+}
+function btn(label,mode,dis=false,cls=''){return `<button data-mode="${mode}" class="${G.mode===mode?'on':''} ${cls}" ${dis?'disabled':''}>${label}</button>`;}
+function buildActions(){
+ const u=G.sel,dis=G.phase!=='player'||!u||u.hp<=0;
+ let h=`<div id="res"><div class="r">⚡ ENERGY <span>${G.energy}</span></div><div class="r">◈ ECHO <span>${G.charge}</span></div></div>`;
+ h+=btn('MOVE','move',dis||u.moved)+btn('ATTACK','attack',dis||u.acted);
+ if(u)for(const a of u.abilities)h+=btn(a.name,a.id,dis||u.acted);
+ h+=btn('◈ TEMPORAL ECHO','echo',dis||u.acted||G.charge<=0);
+ h+=`<button id="endTurn" class="warn" ${G.phase!=='player'?'disabled':''}>END TURN ▸</button>`;
+ $('actions').innerHTML=h;
+ document.querySelectorAll('#actions button[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+ const et=$('endTurn');if(et)et.onclick=endTurn;
+}
+function setMode(mode){
+ const u=G.sel;if(!u)return;
+ if(mode==='shield'){u.acted=true;for(const a of G.units)if(a.side==='player'&&a.hp>0&&dist(u,a)<=1)a.shield=1;
+   fx('hit',u.x,u.y,u.x,u.y,'#7ee7ff');log('SHIELD WALL up — adjacent allies take half damage.');sfx.echo();afterAction();return;}
+ G.mode=mode;sfx.select();
+ const hints={move:'Click a highlighted tile to move.',attack:'Click an enemy in range. Preview = exact damage.',
+  knock:'Click an adjacent enemy to knock it back.',probe:'Click an enemy to mark it (+4 damage taken).',
+  ghost:'Click a tile within 4 to Ghost Step.',hijack:'SIGNAL HIJACK: click a networked enemy (2⚡). Then pick REDIRECT / JAM / OVERLOAD.',
+  overload:'Click the relay or an enemy: everything linked takes damage.',
+  precision:'PRECISION SHOT: click an enemy, +6 damage ignores cover.',
+  pierce:'PIERCING ROUND: shot continues to the tile behind the target.',
+  echo:'TEMPORAL ECHO: click a tile within 4. The decoy draws enemy fire for 2 turns.'};
+ log(hints[mode]||'');refresh();
+}
+function afterAction(){computeIntents();checkEnd();refresh();}
+function endTurn(){
+ if(G.phase!=='player')return;banner('ENEMY PHASE','NEXUS IS MOVING');sfx.hit();refresh();
+ enemyPhase(()=>{if(G.over){refresh();return;}banner('TURN '+G.turn,'SENTINEL-09, YOUR MOVE');
+   const alive=G.units.find(u=>u.side==='player'&&u.hp>0&&!u.acted);
+   if(alive)G.sel=alive;G.mode='move';refresh();});
+ refresh();
+}
+function showOver(){
+ const o=$('over');o.style.display='grid';
+ const win=G.over==='victory'||G.over==='campaign';
+ $('overTitle').textContent=G.over==='campaign'?'ZERO SIGNAL — NEXUS DOWN':win?'MISSION COMPLETE':'SQUAD LOST';
+ $('overText').textContent=G.over==='campaign'?'The network goes silent. SENTINEL-09 holds the last signal. Campaign complete in '+G.turn+' turns.'
+  :win?MISSIONS[G.mission].short+' secured in '+G.turn+' turns. Choose one upgrade:'
+  :'SENTINEL-09 has fallen. Rewind and try another line.';
+ if(win)sfx.win();else sfx.lose();
+ $('upg').innerHTML=win&&G.over!=='campaign'?UPGRADES.map(u=>
+  `<button data-upg="${u.id}">${u.name}<br><small>${u.desc}</small></button>`).join(''):'';
+ document.querySelectorAll('[data-upg]').forEach(b=>b.onclick=()=>{
+   G.upgrades[b.dataset.upg]++;o.style.display='none';
+   startMission(Math.min(3,G.mission+1));banner(MISSIONS[G.mission].short,MISSIONS[G.mission].intro);
+   save();refresh();});
+ $('btnRestart').textContent=win&&G.over!=='campaign'?'REPLAY MISSION':'RESTART MISSION';
+}
+$('btnRestart').onclick=()=>{$('over').style.display='none';startMission(G.mission);refresh();};
+function save(){try{localStorage.setItem('signal-breach',JSON.stringify({mission:G.mission,upgrades:G.upgrades}));}catch(e){}}
+function startCampaign(cont){
+ if(cont){try{const s=JSON.parse(localStorage.getItem('signal-breach'));
+   if(s){G.upgrades=s.upgrades;startMission(s.mission);}}catch(e){}}
+ if(!cont||G.phase==='menu')startMission(0);
+ $('menu').style.display='none';banner(MISSIONS[G.mission].short,MISSIONS[G.mission].intro);refresh();
+}
+$('btnNew').onclick=()=>{G.upgrades={hp:0,dmg:0,energy:0,charge:0};startCampaign(false);};
+$('btnCont').onclick=()=>startCampaign(true);
+// ---- pointer ----
+cv.addEventListener('mousemove',e=>{G.hover=pick(e.clientX,e.clientY,W,H);updatePreview();});
+cv.addEventListener('click',e=>{
+ if(G.phase!=='player'||G.over)return;
+ const p=pick(e.clientX,e.clientY,W,H);if(p.x<0||p.y<0||p.x>8||p.y>8)return;
+ const u=G.sel,target=unitAt(p.x,p.y);
+ if(target&&target.side==='player'&&G.mode==='move'){G.sel=target;sfx.select();refresh();return;}
+ if(!u||u.hp<=0)return;
+ const t=tileAt(p.x,p.y);
+ if(G.mode==='move'&&!u.moved){const r=reachable(u).get(p.x+','+p.y);
+   if(r){G.lastPath[u.uid]=[{x:u.x,y:u.y},...r.path];u.x=p.x;u.y=p.y;u.moved=true;sfx.move();
+     log(u.name+' moves to cover position.');afterAction();}return;}
+ if(G.mode==='echo'&&!u.acted&&G.charge>0&&dist(u,p)<=4&&!target&&!t.block){
+   G.charge--;u.acted=true;G.echoes.push({x:p.x,y:p.y,turns:2,of:u.name});
+   fx('echo',p.x,p.y,p.x,p.y,'#7ee7ff');sfx.echo();
+   log('TEMPORAL ECHO deployed — enemies will target the decoy.');afterAction();return;}
+ if(G.mode==='ghost'&&!u.acted&&dist(u,p)<=4&&!target&&!t.block){
+   fx('echo',u.x,u.y,p.x,p.y,'#52ffb8');u.x=p.x;u.y=p.y;u.acted=true;u.moved=true;sfx.echo();
+   log('GHOST STEP — Scout slips through the line.');afterAction();return;}
+ if(!target&&t.relay&&(G.mode==='hijack'||G.mode==='overload')){relayAction(u,t);return;}
+ if(!target||target.side!=='enemy')return;
+ actOnEnemy(u,target,p);
+});
+function relayAction(u,t){
+ if(u.acted)return;
+ if(G.mode==='hijack'){if(u.kind!=='engineer'){log('Only the ENGINEER can capture the relay.');refresh();return;}
+   if(dist(u,t)>2){log('Engineer must be within 2 tiles of the relay.');refresh();return;}
+   if(G.energy<2){log('Need 2 energy to hijack.');refresh();return;}
+   G.energy-=2;u.acted=true;G.relayMine=true;fx('beam',u.x,u.y,t.x,t.y,'#37e0ff');sfx.hijack();
+   banner('RELAY CAPTURED','THE NETWORK IS OURS');log('RELAY CAPTURED — network flipped to cyan.');afterAction();return;}
+ if(G.mode==='overload'){u.acted=true;sfx.boom();fx('boom',t.x,t.y,t.x,t.y,'#37e0ff');
+   for(const e of[...G.units])if(e.side==='enemy'&&e.hp>0)dealDamage(u,e,7,'Network overload');
+   log('OVERLOAD cascades through every linked hostile.');afterAction();}
+}
+function actOnEnemy(u,target,p){
+ if(u.acted)return;
+ const d=dist(u,target);
+ if(G.mode==='attack'||G.mode==='precision'||G.mode==='pierce'){
+   const rng=u.range+(G.mode==='precision'?1:0);
+   if(d>rng){log('Out of range ('+d+' > '+rng+').');refresh();return;}
+   if(!los(u,target)){log('No line of sight — reposition.');refresh();return;}
+   u.acted=true;const pv=previewDamage(u,target,G.mode==='precision'?6:0,G.mode==='precision');
+   fx('beam',u.x,u.y,target.x,target.y,u.color);sfx.shoot();
+   dealDamage(u,target,pv.dmg,u.name);
+   if(G.mode==='pierce'){const bx=target.x+Math.sign(target.x-u.x),by=target.y+Math.sign(target.y-u.y);
+     const behind=unitAt(bx,by);if(behind&&behind.side==='enemy')dealDamage(u,behind,Math.ceil(pv.dmg/2),'Piercing round');}
+   const boomTile=[tileAt(target.x,target.y)];
+   afterAction();return;}
+ if(G.mode==='knock'){if(d!==1){log('Knockback needs an adjacent enemy.');refresh();return;}
+   u.acted=true;const dx=Math.sign(target.x-u.x),dy=Math.sign(target.y-u.y);
+   let nx=target.x,ny=target.y;
+   for(let i=0;i<2;i++){const tx=nx+dx,ty=ny+dy;
+     if(tx<0||ty<0||tx>8||ty>8||tileAt(tx,ty).block||unitAt(tx,ty))break;nx=tx;ny=ty;}
+   target.x=nx;target.y=ny;sfx.hit();dealDamage(u,target,6,'KNOCKBACK');
+   const t=tileAt(nx,ny);if(t.boom)explode(t);
+   log(target.name+' slammed out of position — cover denied.');afterAction();return;}
+ if(G.mode==='probe'){if(d>6){log('Probe range 6.');refresh();return;}
+   u.acted=true;target.marked=2;fx('beam',u.x,u.y,target.x,target.y,'#52ffb8');sfx.hijack();
+   log('SIGNAL PROBE: '+target.name+' marked, +4 damage taken.');afterAction();return;}
+ if(G.mode==='hijack'){if(G.energy<2){log('Need 2 energy.');refresh();return;}
+   if(!hijackTargets(u).includes(target)){log('Target not hackable from here (range 5, core immune).');refresh();return;}
+   showHijackChoice(u,target);return;}
+ if(G.mode==='overload'){u.acted=true;sfx.boom();
+   fx('boom',target.x,target.y,target.x,target.y,'#37e0ff');
+   dealDamage(u,target,8,'OVERLOAD');
+   for(const e of[...G.units])if(e.side==='enemy'&&e.hp>0&&e!==target)dealDamage(u,e,4,'Linked overload');
+   afterAction();return;}
+}
+function showHijackChoice(u,target){
+ const pv=$('preview');pv.style.display='block';
+ pv.innerHTML=`<div class="hd" style="font-size:20px;color:#7ee7ff">SIGNAL HIJACK · ${target.name}</div>
+ <div class="ln">Cost 2⚡ · network link visible · pick the consequence:</div>
+ <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+ <button data-hj="redirect">⇄ REDIRECT<br><small>attacks its own ally</small></button>
+ <button data-hj="jam">⚡ JAM<br><small>skips 1 turn, buff off</small></button>
+ <button data-hj="overload">✦ OVERLOAD<br><small>9 dmg + linked 4</small></button>
+ <button data-hj="cancel">CANCEL</button></div>`;
+ pv.querySelectorAll('[data-hj]').forEach(b=>b.onclick=()=>{
+   pv.style.display='none';const k=b.dataset.hj;if(k==='cancel'){refresh();return;}
+   G.energy-=2;u.acted=true;sfx.hijack();fx('beam',u.x,u.y,target.x,target.y,'#37e0ff');
+   if(k==='redirect'){target.redirect=1;banner('SIGNAL HIJACKED','TARGET REDIRECTED');}
+   if(k==='jam'){target.jam=1;banner('SIGNAL JAMMED',target.name+' OFFLINE');}
+   if(k==='overload'){dealDamage(u,target,9,'Hijack overload');
+     for(const e of[...G.units])if(e.side==='enemy'&&e.hp>0&&e!==target)dealDamage(u,e,4,'Linked overload');}
+   log('HIJACK '+k.toUpperCase()+' on '+target.name+'.');afterAction();});
+}
+function updatePreview(){
+ const pv=$('preview');if(G.phase!=='player'||!G.sel||!G.hover){return;}
+ if(pv.querySelector('[data-hj]'))return;
+ const target=unitAt(G.hover.x,G.hover.y),u=G.sel;
+ if(target&&target.side==='enemy'&&(G.mode==='attack'||G.mode==='precision'||G.mode==='pierce')){
+   const pvD=previewDamage(u,target,G.mode==='precision'?6:0,G.mode==='precision');
+   pv.style.display='block';
+   pv.innerHTML=`<div class="hd" style="font-size:18px;color:#ffe28a">${u.name} → ${target.name}</div>
+   <div class="dmg">${pvD.dmg} DMG</div>
+   <div class="ln">Target HP ${target.hp} → ${Math.max(0,target.hp-pvD.dmg)}${target.hp-pvD.dmg<=0?' · <b>KILL</b>':''}<br>
+   ${pvD.notes.join(' · ')||'Clean shot, no modifiers'}<br>Range ${dist(u,target)}/${u.range} · ${los(u,target)?'line of sight clear':'NO LINE OF SIGHT'}</div>`;
+ } else if(target&&target.side==='enemy'&&G.mode==='hijack'){
+   pv.style.display='block';
+   pv.innerHTML=`<div class="hd" style="font-size:18px;color:#7ee7ff">HIJACK ${target.name}</div>
+   <div class="ln">Cost 2⚡ · range ${dist(u,target)}/5 · redirect, jam or overload its network link.</div>`;
+ } else pv.style.display='none';
+}
+addEventListener('keydown',e=>{
+ if(e.key===' '||e.key==='Enter'){e.preventDefault();endTurn();}
+ const modes=['move','attack'];const u=G.sel;
+ if(u&&u.abilities[+e.key-3])setMode(u.abilities[+e.key-3].id);
+ if(modes[+e.key-1])setMode(modes[+e.key-1]);
+ if(e.key==='e'||e.key==='E')setMode('echo');
+ if(e.key==='Tab'){e.preventDefault();const alive=G.units.filter(x=>x.side==='player'&&x.hp>0);
+   G.sel=alive[(alive.indexOf(G.sel)+1)%alive.length];G.mode='move';refresh();}
+});
+// ---- shot staging for screenshots ----
+const shot=new URLSearchParams(location.search).get('shot');
+function stage(name){
+ $('menu').style.display='none';
+ if(name==='a'){startMission(0);const u=G.units[3];G.sel=u;G.mode='attack';
+   G.hover={x:4,y:1};log('Marksman lines up the COMMANDER — preview is exact.');}
+ if(name==='b'){startMission(0);const eng=G.units[2];eng.x=4;eng.y=5;G.sel=eng;G.mode='hijack';
+   const cmd=G.units.find(x=>x.kind==='commander');cmd.redirect=1;computeIntents();
+   log('SIGNAL HIJACK: COMMANDER redirected against its own network.');banner('SIGNAL HIJACKED','TARGET REDIRECTED');}
+ if(name==='c'){startMission(1);const sc=G.units[1];sc.x=3;sc.y=5;G.sel=sc;G.mode='echo';
+   G.lastPath[sc.uid]=[{x:3,y:8},{x:3,y:7},{x:3,y:6},{x:3,y:5}];
+   G.echoes.push({x:5,y:4,turns:2,of:'SCOUT'});computeIntents();
+   log('TEMPORAL ECHO baiting the Striker line.');banner('TEMPORAL ECHO','DECOY DEPLOYED');}
+ if(name==='d'){startMission(3);G.bossPhase=2;const core=G.units.find(x=>x.kind==='core');core.hp=52;
+   G.sel=G.units[2];G.mode='hijack';computeIntents();
+   log('FRACTURE PROTOCOL — hijack the guards, echo the pulse, strike the core.');
+   banner('NEXUS CORE','PHASE 2 · FRACTURE PROTOCOL');}
+ refresh();if(name==='a')updatePreview();
+}
+let last=performance.now();
+function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;G.time+=dt;
+ for(const f of G.fx)f.t+=dt*1.6;G.fx=G.fx.filter(f=>f.t<1);
+ for(const f of G.floaters)f.t+=dt;G.floaters=G.floaters.filter(f=>f.t<1.5);
+ if(bannerT>0){bannerT-=dt;if(bannerT<=0)$('banner').innerHTML='';}
+ draw(c,W,H);requestAnimationFrame(loop);}
+startMission(0);refresh();
+if(shot)stage(shot);
+window.__game={G,startMission,refresh,stage};
+requestAnimationFrame(loop);
