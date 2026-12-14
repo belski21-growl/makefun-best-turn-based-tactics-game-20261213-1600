@@ -42,9 +42,9 @@ function humanoid(u){
  const g=new THREE.Group();
  const acc=new THREE.Color(u.color),visor=u.kind==='scout'?0x52ffb8:0x7ee7ff;
  const FABRIC={vanguard:0x3d4a3a,scout:0x1e4a4e,engineer:0x4a3a2a,marksman:0x3a4030}[u.kind];
- const armor=M(0xf2f8ff,0.28,0.5,0.45),armor2=M(acc,0.34,0.52,0.55),
-  dark=M(FABRIC,0.88,0.12),joint=M(0x141c26,0.62,0.55),accM=M(acc.clone().lerp(new THREE.Color(0xffffff),0.25),0.4,0.55,0.5),
-  ceramic=M(0xcfe0ee,0.42,0.28,0.12),visorM=glow(visor,3.4),trim=glow(0xffb347,1.5);
+ const armor=M(0x8fa8bc,0.32,0.85),armor2=M(acc.clone().multiplyScalar(0.72),0.36,0.8),
+  dark=M(FABRIC,0.88,0.12),joint=M(0x141c26,0.62,0.55),accM=M(acc.clone().lerp(new THREE.Color(0x223344),0.18),0.38,0.8),
+  ceramic=M(0x5d7184,0.45,0.7),visorM=glow(visor,3.4),trim=glow(0xffb347,1.5);
  const bulk=u.kind==='vanguard'?1.28:u.kind==='scout'?0.84:1;
  // dynamic pose per specialist: hip height, torso lean, joint chains
  const POSE={
@@ -79,7 +79,7 @@ function humanoid(u){
  g.add(plate(accM,0.3*bulk,0.09,0.06,0,POSE.hip+0.06,0.16+POSE.lean*0.4));
  for(const s of[-1,1])g.add(plate(armor2,0.09,0.2,0.24,s*0.24*bulk,POSE.hip-0.02,0.02,0,0,s*0.18)); // hip skirts
  const U=new THREE.Group();U.position.set(0,POSE.hip-0.8,POSE.lean);U.rotation.x=POSE.lean*0.55;g.add(U);
- const chest=mesh(cyl(0.27*bulk,0.18*bulk,0.56,12),armor,0,1.16,0);chest.scale.z=0.74;U.add(chest);
+ const chest=mesh(cyl(0.24*bulk,0.16*bulk,0.56,10),armor,0,1.16,0);chest.scale.z=0.74;U.add(chest);
  U.add(plate(accM,0.46*bulk,0.38,0.1,0,1.22,0.16,-0.1));              // chest plate
  for(const dx of[-0.13,0.13])U.add(plate(dark,0.035,0.3,0.03,dx*bulk,1.22,0.215,-0.1)); // panel lines
  for(let ri=0;ri<3;ri++)U.add(plate(ri%2?ceramic:armor,0.42*bulk,0.11,0.05,0,1.34-ri*0.13,0.2,-0.1)); // segmented chest rows
@@ -91,8 +91,9 @@ function humanoid(u){
  U.add(plate(trim,0.3*bulk,0.035,0.03,0,1.38,0.2));
  for(let i=0;i<3;i++)U.add(plate(dark,0.3*bulk,0.03,0.04,0,1.06+i*0.13,-0.21)); // back vents
  POSE.arms.forEach((arm,i)=>{const s=i?1:-1; // pauldrons, posed arms, gauntlets
-  const p=mesh(sph(0.21*bulk),armor,s*0.37*bulk,1.42,0);p.scale.set(1.05,0.8,1.05);U.add(p);
-  const p2=mesh(sph(0.17*bulk),accM,s*0.39*bulk,1.5,0);p2.scale.set(1,0.62,1);U.add(p2);
+  U.add(plate(armor,0.34*bulk,0.13,0.42,s*0.4*bulk,1.5,0,0,0,s*-0.22));
+  U.add(plate(accM,0.3*bulk,0.11,0.38,s*0.44*bulk,1.4,0,0,0,s*-0.3));
+  U.add(plate(ceramic,0.26*bulk,0.1,0.34,s*0.47*bulk,1.3,0,0,0,s*-0.38));
   U.add(plate(trim,0.22*bulk,0.04,0.26,s*0.4*bulk,1.34,0));
   U.add(plate(dark,0.05,0.16,0.2,s*0.52*bulk,1.42,0));               // pauldron decal
   U.add(seg(dark,0.082*bulk,arm[0],arm[1]));U.add(seg(armor2,0.088*bulk,arm[1],arm[2]));
@@ -100,7 +101,7 @@ function humanoid(u){
   U.add(plate(accM,0.15,0.16,0.18,...arm[2]));                        // gauntlet
  });
  // helmet: dome, brow, face plate, visor, jaw, crest, side pods
- const helm=mesh(sph(0.2),armor,0,1.66,0);helm.scale.set(0.94,1.06,1);U.add(helm);
+ const helm=mesh(cyl(0.15,0.21,0.34,10),armor,0,1.68,0);helm.scale.z=1.12;U.add(helm);U.add(plate(ceramic,0.3,0.07,0.34,0,1.86,0));
  U.add(plate(dark,0.34,0.05,0.3,0,1.8,0.02)); // helmet brim plate
  U.add(plate(trim,0.3,0.025,0.03,0,1.6,0.22)); // visor lower light line
  U.add(plate(dark,0.3,0.09,0.1,0,1.74,0.13,-0.15));
