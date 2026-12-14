@@ -27,7 +27,7 @@ function portrait(u){const A=u.color,visor=u.kind==='scout'?'#52ffb8':'#7ee7ff';
  <path d="M15 22 L36 22 L34 30 L17 30 Z" fill="#071c30"/>
  <rect x="17.5" y="23.6" width="16" height="3.6" rx="1.8" fill="${visor}"/>
  <path d="M14 21 a11 11 0 0 1 22 0" fill="none" stroke="#ffffff" stroke-opacity=".65" stroke-width="1.6"/>${gear}</svg>`;}
-const cv=document.getElementById('game'),c=cv.getContext('2d');
+const cv=document.getElementById('game'),c=null; // battlefield renders in WebGL (render.js)
 const $=id=>document.getElementById(id);
 let W=1280,H=720,bannerT=0;
 function resize(){W=cv.width=innerWidth;H=cv.height=innerHeight;}
