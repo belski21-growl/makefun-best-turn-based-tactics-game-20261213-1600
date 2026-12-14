@@ -15,14 +15,14 @@ export function fx(kind,x,y,x2,y2,color){G.fx.push({kind,x,y,x2,y2,color,t:0});}
 
 export function startMission(idx){
  const m=MISSIONS[idx];G.mission=idx;G.turn=1;G.phase='player';G.over=null;G.relayMine=false;
- G.energyMax=3+G.upgrades.energy;G.energy=G.energyMax;G.charge=3+G.upgrades.charge;
+ G.energyMax=3+G.upgrades.energy;G.energy=G.energyMax;G.charge=3+2*G.upgrades.charge;
  G.echoes=[];G.fx=[];G.floaters=[];G.log=[];G.bossPhase=1;G.mode='move';
  G.tiles=m.grid.map((row,y)=>[...row].map((c,x)=>({x,y,c,
    cover:c==='l'?1:c==='H'?2:0,elev:c==='^'?1:0,block:c==='#'||c==='R',relay:c==='R',boom:c==='X'})));
  G.units=[];
  m.squad.forEach((p,i)=>{const s=SQUAD[i];G.units.push({uid:uid++,side:'player',kind:s.id,name:s.name,role:s.role,
-   x:p[0],y:p[1],hp:s.hp+G.upgrades.hp,maxhp:s.hp+G.upgrades.hp,move:s.move,range:s.range,
-   dmg:s.dmg+G.upgrades.dmg,color:s.color,accent:s.accent,abilities:s.abilities,moved:false,acted:false,
+   x:p[0],y:p[1],hp:s.hp+8*G.upgrades.hp,maxhp:s.hp+8*G.upgrades.hp,move:s.move,range:s.range,
+   dmg:s.dmg+2*G.upgrades.dmg,color:s.color,accent:s.accent,abilities:s.abilities,moved:false,acted:false,
    shield:0,marked:0,facing:-1,anim:Math.random()*6});});
  m.foes.forEach(f=>{const s=FOES[f[0]];G.units.push({uid:uid++,side:'enemy',kind:f[0],name:s.name,role:f[0],
    x:f[1],y:f[2],hp:s.hp,maxhp:s.hp,move:s.move,range:s.range,dmg:s.dmg,color:s.color,
@@ -63,6 +63,8 @@ export function previewDamage(att,def,bonus=0,ignoreCover=false){
  if(flank){dmg+=3;notes.push('Flanked +3');}
  if(def.marked>0){dmg+=4;notes.push('Probed +4');}
  if(att.side==='enemy'&&G.units.some(u=>u.side==='enemy'&&u.kind==='commander'&&u.hp>0&&u.jam<=0)&&att.kind!=='commander'){dmg+=2;notes.push('Commander link +2');}
+ if(def.kind==='commander'&&G.units.some(u=>u.side==='enemy'&&u.kind==='sentinel'&&u.hp>0&&u.jam<=0)){dmg-=2;notes.push('Sentinel guard -2');}
+ if(def.kind==='core'&&G.bossPhase===3){dmg+=4;notes.push('Core exposed +4');}
  if(def.shield>0){dmg=Math.ceil(dmg/2);notes.push('Shield Wall halves');}
  return {dmg:Math.max(1,dmg),notes};
 }

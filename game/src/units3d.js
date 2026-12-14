@@ -41,9 +41,10 @@ function gun(dark,accM,trim,len=1.05){
 function humanoid(u){
  const g=new THREE.Group();
  const acc=new THREE.Color(u.color),visor=u.kind==='scout'?0x52ffb8:0x7ee7ff;
- const armor=M(0xeaf6ff,0.32,0.55,0.28),armor2=M(acc,0.35,0.5,0.55),
-  dark=M(0x1d2b3d,0.5,0.6),joint=M(0x101c2a,0.6,0.5),accM=M(acc.clone().lerp(new THREE.Color(0xffffff),0.25),0.4,0.55,0.5),
-  visorM=glow(visor,3.2),trim=glow(0xffb347,1.5);
+ const FABRIC={vanguard:0x3d4a3a,scout:0x1e4a4e,engineer:0x4a3a2a,marksman:0x3a4030}[u.kind];
+ const armor=M(0xf2f8ff,0.28,0.5,0.45),armor2=M(acc,0.34,0.52,0.55),
+  dark=M(FABRIC,0.88,0.12),joint=M(0x141c26,0.62,0.55),accM=M(acc.clone().lerp(new THREE.Color(0xffffff),0.25),0.4,0.55,0.5),
+  ceramic=M(0xcfe0ee,0.42,0.28,0.12),visorM=glow(visor,3.4),trim=glow(0xffb347,1.5);
  const bulk=u.kind==='vanguard'?1.28:u.kind==='scout'?0.84:1;
  // dynamic pose per specialist: hip height, torso lean, joint chains
  const POSE={
@@ -81,6 +82,8 @@ function humanoid(u){
  const chest=mesh(cyl(0.27*bulk,0.18*bulk,0.56,12),armor,0,1.16,0);chest.scale.z=0.74;U.add(chest);
  U.add(plate(accM,0.46*bulk,0.38,0.1,0,1.22,0.16,-0.1));              // chest plate
  for(const dx of[-0.13,0.13])U.add(plate(dark,0.035,0.3,0.03,dx*bulk,1.22,0.215,-0.1)); // panel lines
+ for(let ri=0;ri<3;ri++)U.add(plate(ri%2?ceramic:armor,0.42*bulk,0.11,0.05,0,1.34-ri*0.13,0.2,-0.1)); // segmented chest rows
+ for(let ri=0;ri<2;ri++)U.add(plate(dark,0.34*bulk,0.09,0.06,0,0.9-ri*0.11,0.15,-0.05)); // fabric abdomen
  U.add(plate(trim,0.4*bulk,0.04,0.03,0,1.05,0.21,-0.08));             // decal stripe
  U.add(plate(armor2,0.4*bulk,0.14,0.09,0,0.98,0.16,-0.06));
  U.add(mesh(sph(0.075),glow(0xffc266,2.4),0,1.24,0.23));
@@ -142,6 +145,30 @@ function humanoid(u){
   U.add(plate(M(0x8a7a58,0.65,0.4),0.38,0.44,0.14,0,1.18,-0.26));
   U.add(plate(glow(0xffd166,1.4),0.24,0.05,0.04,0,1.32,-0.34));
  }
+ // class helmet identity: hood / sensor band / optic / jaw guard
+ if(u.kind==='scout'){const hood=mesh(sph(0.24),dark,0,1.7,-0.04);hood.scale.set(1,1.05,1);U.add(hood);
+  U.add(plate(joint,0.26,0.14,0.08,0,1.52,0.16)); // mask
+  U.add(mesh(cyl(0.05,0.05,0.1),accM,0.16,1.72,0.14));} // sensor pod
+ if(u.kind==='engineer'){U.add(plate(accM,0.38,0.07,0.34,0,1.78,0)); // sensor band
+  for(const dx of[-0.12,0,0.12])U.add(mesh(sph(0.035),visorM,dx,1.78,0.18));
+  const cable=mesh(new THREE.TorusGeometry(0.22,0.025,8,24),joint,0.3,1.3,-0.2);
+  cable.rotation.y=0.8;U.add(cable);} // backpack cable loop
+ if(u.kind==='marksman'){const optic=mesh(cyl(0.055,0.065,0.16),joint,0.11,1.68,0.24);
+  optic.rotation.x=Math.PI/2;U.add(optic); // monocle optic
+  U.add(mesh(sph(0.04),glow(0xffd166,2.6),0.11,1.68,0.33));
+  U.add(plate(dark,0.3,0.16,0.06,0,1.84,-0.08,0.3));} // hood flap
+ if(u.kind==='vanguard'){U.add(plate(ceramic,0.34,0.16,0.12,0,1.46,0.14)); // heavy jaw guard
+  for(const sd of[-1,1])U.add(plate(armor2,0.08,0.3,0.3,sd*0.24,1.6,0));} // cheek guards
+ // layered leg armor: thigh ceramic, knee disc, shin guard, toe cap
+ for(const leg of POSE.legs){
+  const kd=mesh(cyl(0.11*bulk,0.11*bulk,0.06,14),ceramic,leg[1][0],leg[1][1],leg[1][2]+0.1);
+  kd.rotation.x=Math.PI/2;g.add(kd);
+  g.add(plate(ceramic,0.17*bulk,0.3,0.06,(leg[1][0]+leg[2][0])/2,(leg[1][1]+leg[2][1])/2,(leg[1][2]+leg[2][2])/2+0.11));
+  g.add(plate(joint,0.21*bulk,0.07,0.16,leg[2][0],0.045,leg[2][2]+0.3));} // boot toe cap
+ // forearm guards + glove cuffs along posed arms
+ for(const arm of POSE.arms){
+  g.add(seg(ceramic,0.1*bulk,arm[1],[(arm[1][0]+arm[2][0])/2,(arm[1][1]+arm[2][1])/2,(arm[1][2]+arm[2][2])/2]));
+  g.add(mesh(sph(0.075),joint,...arm[2]));}
  // shared hero detail: backpack antenna, holster, chest light strips, elbow pads
  U.add(plate(dark,0.34*bulk,0.5,0.16,0,1.18,-0.3));
  const ant2=mesh(cyl(0.012,0.012,0.62),dark,-0.24*bulk,1.85,-0.3);ant2.rotation.z=0.18;U.add(ant2);
@@ -184,6 +211,9 @@ function striker(){
  for(let i=0;i<4;i++){const tail=mesh(new THREE.ConeGeometry(0.09-i*0.015,0.34,8),body,0,0.72-i*0.13,-0.42-i*0.26);
   tail.rotation.x=-1.25;g.add(tail);
   g.add(mesh(sph(0.04),glow(0xff2e2e,2.2),0,0.78-i*0.13,-0.52-i*0.26));} // segmented tail
+ for(let i=0;i<3;i++)g.add(plate(body,0.42-i*0.05,0.11,0.08,0,1.18-i*0.15,0.26-i*0.03,0.38)); // segmented assault chest
+ for(const sd of[-1,1]){g.add(plate(red,0.16,0.3,0.2,sd*0.3,0.34,0.24,0.3)); // shin guards
+  const ks=mesh(new THREE.ConeGeometry(0.06,0.3,7),red,sd*0.34,0.52,0.34);ks.rotation.x=1.2;g.add(ks);}
  const cable=mesh(new THREE.TorusGeometry(0.3,0.03,8,24),dark,0.3,1.15,-0.15);
  cable.rotation.y=0.7;g.add(cable);
  return g;
@@ -220,6 +250,8 @@ function sentinel(){
    w.rotation.z=Math.PI/2;g.add(w);}
   g.add(mesh(cyl(0.06,0.08,0.55,10),dark,sd*0.3,1.75,-0.28)); // exhaust stacks
   g.add(mesh(sph(0.07),glow(0xff8a3d,2),sd*0.3,2.06,-0.28));}
+ for(let i=0;i<3;i++)g.add(plate(i%2?body:org,0.62,0.16,0.07,0,1.24-i*0.2,0.33)); // fortress front shield rows
+ for(let i=0;i<5;i++)g.add(plate(dark,0.07,0.3,0.05,-0.28+i*0.14,0.66,0.32)); // vent grille
  return g;
 }
 function artillery(){
@@ -250,6 +282,9 @@ function artillery(){
   leg.rotation.z=sd*0.85;g.add(leg);
   g.add(plate(dark,0.34,0.07,0.34,sd*1.05,0.04,-0.42));} // stabilizer legs
  g.add(plate(pink,0.7,0.08,0.08,0,0.34,0.52));
+ for(let i=0;i<4;i++){const sh2=mesh(cyl(0.06,0.075,0.42,10),M(0xa87c3a,0.42,0.85),0.52,0.55,-0.3+i*0.2);
+  sh2.rotation.x=0.15;g.add(sh2);} // side ammo rack
+ for(const sd of[-1,1])g.add(plate(pink,0.06,0.4,0.8,sd*0.56,0.62,0)); // side armor skirts
  return g;
 }
 function commander(){
@@ -279,6 +314,11 @@ function commander(){
   g.add(cape);g.add(plate(pur,0.3,0.06,0.06,s*0.26,0.36,-0.38,0.14,0,s*0.1));} // command cape panels
  for(const s of[-1,1])for(let i=0;i<3;i++){const claw=mesh(new THREE.ConeGeometry(0.05,0.55,7),pur,
    s*0.62+(i-1)*0.13,0.52,0.3);claw.rotation.x=2.4;claw.rotation.z=s*0.25;g.add(claw);} // long claw hands
+ const staff=mesh(cyl(0.035,0.045,2.5,10),dark,0.78,1.25,0.34);staff.rotation.z=0.1;g.add(staff); // command staff
+ g.add(mesh(sph(0.14),glow(0xe08aff,3),0.9,2.56,0.34));
+ const staffRing=mesh(new THREE.TorusGeometry(0.24,0.03,10,32),pur,0.9,2.56,0.34);
+ staffRing.rotation.y=0.6;g.add(staffRing);
+ for(const sd of[-1,1]){const fin=plate(pur,0.07,0.5,0.34,sd*0.2,2.1,-0.05,0,0,sd*-0.35);g.add(fin);} // crown fins
  for(let i=0;i<4;i++){const sp=mesh(new THREE.ConeGeometry(0.06,0.42,7),pur,0,1.62-i*0.3,-0.3-i*0.04);
   sp.rotation.x=-0.8;g.add(sp);} // spine spikes
  return g;

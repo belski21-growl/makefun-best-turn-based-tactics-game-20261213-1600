@@ -36,22 +36,22 @@ export function facade(seed,base='#4a3b2a',warm=true){
   for(let y=10;y<h-14;y+=26)for(let x=9;x<w-14;x+=21){
    const roll=r2();
    if(emissive){ if(roll>0.45){const warmWin=r2()>0.35;
-     c.fillStyle=warmWin?'#ffca7a':'#ffd9a0';c.globalAlpha=0.55+r2()*0.45;
+     c.fillStyle=warmWin?'#aee9ff':'#bfefff';c.globalAlpha=0.55+r2()*0.45;
      c.fillRect(x,y,12,15);c.globalAlpha=1;} }
-   else if(roll>0.45){c.fillStyle='#2e2114';c.fillRect(x,y,12,15);}
+   else if(roll>0.45){c.fillStyle='#141c2a';c.fillRect(x,y,12,15);}
    else if(roll>0.18){c.fillStyle='rgba(10,18,30,.96)';c.fillRect(x,y,12,15);
-    c.strokeStyle='rgba(220,190,150,.35)';c.lineWidth=1;
+    c.strokeStyle='rgba(140,220,255,.4)';c.lineWidth=1;
     c.beginPath();c.moveTo(x,y);c.lineTo(x+12,y+15);c.moveTo(x+12,y);c.lineTo(x,y+15);c.stroke();}
-   else{c.fillStyle='#171008';c.fillRect(x,y,12,15);}
+   else{c.fillStyle='#040912';c.fillRect(x,y,12,15);}
   }
   if(!emissive){cracks(c,w,h,rnd,5,'rgba(6,10,18,.55)');
    for(let i=0;i<9;i++){const x=14+rnd()*(w-50),y=30+rnd()*(h-90); // balconies + AC units
-    c.fillStyle='rgba(34,24,14,.9)';c.fillRect(x,y,34,5);
-    c.strokeStyle='rgba(220,190,150,.4)';c.lineWidth=1;
+    c.fillStyle='rgba(20,34,52,.92)';c.fillRect(x,y,34,5);
+    c.strokeStyle='rgba(140,220,255,.45)';c.lineWidth=1;
     for(let b=0;b<6;b++){c.beginPath();c.moveTo(x+b*6,y-9);c.lineTo(x+b*6,y);c.stroke();}
-    c.fillStyle='rgba(160,130,95,.75)';c.fillRect(x+38,y-8,13,11);}
+    c.fillStyle='rgba(110,150,180,.8)';c.fillRect(x+38,y-8,13,11);}
    const gx=rnd()*w*0.6,gy=h*0.55+rnd()*h*0.3; // graffiti streak, war-tagged wall
-   c.fillStyle=['rgba(255,179,71,.5)','rgba(255,74,61,.45)','rgba(255,209,102,.5)'][seed%3];
+   c.fillStyle=['rgba(255,179,71,.5)','rgba(255,74,61,.45)','rgba(255,61,200,.45)'][seed%3];
    for(let i=0;i<5;i++)c.fillRect(gx+i*17,gy+((i*29)%23),12,5);
    c.fillStyle='rgba(4,6,10,.85)';c.beginPath(); // blasted hole
    c.ellipse(w*0.72,h*0.3,26,38,0.4,0,7);c.fill();}
@@ -64,28 +64,28 @@ export function facade(seed,base='#4a3b2a',warm=true){
 export function asphalt(seed){
  const rnd=seeded(seed);
  const t=canvas(512,512,(c,w,h)=>{
-  c.fillStyle='#33271a';c.fillRect(0,0,w,h);
+  c.fillStyle='#1a2432';c.fillRect(0,0,w,h);
   for(let i=0;i<5200;i++){c.fillStyle=rnd()>0.5?'rgba(255,255,255,.05)':'rgba(0,0,0,.16)';
    c.fillRect(rnd()*w,rnd()*h,2,2);}
   grime(c,w,h,rnd,20,0.55);cracks(c,w,h,rnd,16,'rgba(5,8,14,.8)');
-  c.fillStyle='rgba(255,209,102,.22)';
+  c.fillStyle='rgba(55,224,255,.28)';
   for(let x=10;x<w;x+=86)c.fillRect(x,h/2-4,48,8);
-  c.fillStyle='rgba(255,190,110,.2)';c.fillRect(0,26,w,5);c.fillRect(0,h-31,w,5);
+  c.fillStyle='rgba(55,224,255,.2)';c.fillRect(0,26,w,5);c.fillRect(0,h-31,w,5);
   for(let i=0;i<7;i++){const x=rnd()*w,y=rnd()*h,r=26+rnd()*60; // scorch patches
    const g=c.createRadialGradient(x,y,0,x,y,r);
-   g.addColorStop(0,'rgba(6,6,8,.72)');g.addColorStop(0.7,'rgba(90,44,20,.32)');g.addColorStop(1,'rgba(0,0,0,0)');
+   g.addColorStop(0,'rgba(6,6,8,.72)');g.addColorStop(0.7,'rgba(20,80,110,.35)');g.addColorStop(1,'rgba(0,0,0,0)');
    c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);}
   c.strokeStyle='rgba(8,10,14,.55)';c.lineWidth=13; // tire tracks
   for(const off of[-42,42]){c.beginPath();c.moveTo(-20,h*0.72+off);
    c.bezierCurveTo(w*0.35,h*0.4+off,w*0.65,h*0.85+off,w+20,h*0.55+off);c.stroke();}
-  for(let i=0;i<260;i++){c.fillStyle=rnd()>0.6?'rgba(255,170,90,.35)':'rgba(180,205,230,.3)';
+  for(let i=0;i<260;i++){c.fillStyle=rnd()>0.6?'rgba(255,120,90,.3)':'rgba(180,205,230,.3)';
    c.fillRect(rnd()*w,rnd()*h,3,2);} // debris flecks
  });
  t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;
 }
 
 // Ground concrete for the wide district.
-export function concrete(seed,base='#453723'){
+export function concrete(seed,base='#2c3646'){
  const rnd=seeded(seed);
  const t=canvas(512,512,(c,w,h)=>{
   c.fillStyle=base;c.fillRect(0,0,w,h);
@@ -126,7 +126,7 @@ export function tileTop(seed,base,glowCss){
 export function hazard(seed,main='#c9862e'){
  const rnd=seeded(seed);
  return canvas(256,128,(c,w,h)=>{
-  c.fillStyle='#4a3b28';c.fillRect(0,0,w,h);
+  c.fillStyle='#232e3e';c.fillRect(0,0,w,h);
   for(let i=0;i<700;i++){c.fillStyle=rnd()>0.5?'rgba(255,255,255,.06)':'rgba(0,0,0,.18)';
    c.fillRect(rnd()*w,rnd()*h,2,2);}
   c.fillStyle=main;
@@ -138,10 +138,10 @@ export function hazard(seed,main='#c9862e'){
 }
 
 // Hologram signage panel with glyphs and bars.
-export function signage(seed,colorCss='#ffb347'){
+export function signage(seed,colorCss='#37e0ff'){
  const rnd=seeded(seed);
  return canvas(256,384,(c,w,h)=>{
-  c.fillStyle='rgba(24,14,4,.92)';c.fillRect(0,0,w,h);
+  c.fillStyle='rgba(4,16,30,.94)';c.fillRect(0,0,w,h);
   c.strokeStyle=colorCss;c.lineWidth=5;c.strokeRect(8,8,w-16,h-16);
   c.fillStyle=colorCss;
   c.beginPath();c.arc(w/2,86,44,0,7);c.globalAlpha=0.25;c.fill();c.globalAlpha=1;
@@ -158,7 +158,7 @@ export function signage(seed,colorCss='#ffb347'){
 export function rubble(seed){
  const rnd=seeded(seed);
  return canvas(256,256,(c,w,h)=>{
-  c.fillStyle='#5c4a34';c.fillRect(0,0,w,h);
+  c.fillStyle='#3a465c';c.fillRect(0,0,w,h);
   for(let i=0;i<1600;i++){c.fillStyle=rnd()>0.5?'rgba(255,255,255,.07)':'rgba(0,0,0,.2)';
    c.fillRect(rnd()*w,rnd()*h,3,3);}
   c.strokeStyle='rgba(10,16,26,.7)';c.lineWidth=3;
