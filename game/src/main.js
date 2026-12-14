@@ -26,7 +26,13 @@ function portrait(u){const A=u.color,visor=u.kind==='scout'?'#52ffb8':'#7ee7ff';
  <path d="M14 21 a11 11 0 0 1 22 0 l-1 10 -20 0 Z" fill="url(#pa${u.kind})"/>
  <path d="M15 22 L36 22 L34 30 L17 30 Z" fill="#071c30"/>
  <rect x="17.5" y="23.6" width="16" height="3.6" rx="1.8" fill="${visor}"/>
- <path d="M14 21 a11 11 0 0 1 22 0" fill="none" stroke="#ffffff" stroke-opacity=".65" stroke-width="1.6"/>${gear}</svg>`;}
+ <path d="M14 21 a11 11 0 0 1 22 0" fill="none" stroke="#ffffff" stroke-opacity=".65" stroke-width="1.6"/>
+ <path d="M25 10 L25 20 M17 13 L20 21 M33 13 L30 21" stroke="#22303f" stroke-width="1.4"/>
+ <path d="M18 30 L32 30 L30 36 L20 36 Z" fill="#2c4258"/>
+ <rect x="21" y="31.6" width="8" height="2" fill="${visor}"/>
+ <path d="M8 44 L42 44" stroke="${A}" stroke-width="1.6"/>
+ <path d="M12 36 L18 50 M38 36 L32 50" stroke="rgba(174,244,255,.5)" stroke-width="1.2"/>
+ <circle cx="25" cy="39" r="5.4" fill="none" stroke="${A}" stroke-opacity=".7"/>${gear}</svg>`;}
 const cv=document.getElementById('game'),c=null; // battlefield renders in WebGL (render.js)
 const $=id=>document.getElementById(id);
 let W=1280,H=720,bannerT=0;
@@ -241,16 +247,20 @@ addEventListener('keydown',e=>{
 const shot=new URLSearchParams(location.search).get('shot');
 function stage(name){
  $('menu').style.display='none';
- if(name==='a'){startMission(0);const u=G.units[3];G.sel=u;G.mode='attack';
-   G.hover={x:4,y:1};log('Marksman lines up the COMMANDER — preview is exact.');}
+ if(name==='a'){startMission(0);
+   const pos=[[1,6],[2,8],[4,7],[6,6]];G.units.filter(x=>x.side==='player')
+    .forEach((x,i)=>{x.x=pos[i][0];x.y=pos[i][1];});
+   const u=G.units[3];G.sel=u;G.mode='attack';
+   G.hover={x:4,y:1};computeIntents();log('Marksman lines up the COMMANDER — preview is exact.');}
  if(name==='b'){startMission(0);const eng=G.units[2];eng.x=4;eng.y=5;G.sel=eng;G.mode='hijack';
    const cmd=G.units.find(x=>x.kind==='commander');cmd.redirect=1;computeIntents();
    log('SIGNAL HIJACK: COMMANDER redirected against its own network.');banner('SIGNAL HIJACKED','TARGET REDIRECTED');}
  if(name==='c'){startMission(1);const sc=G.units[1];sc.x=3;sc.y=5;G.sel=sc;G.mode='echo';
    G.lastPath[sc.uid]=[{x:3,y:8},{x:3,y:7},{x:3,y:6},{x:3,y:5}];
-   G.echoes.push({x:6,y:5,turns:2,of:'SCOUT'});computeIntents();
+   G.echoes.push({x:5,y:6,turns:2,of:'SCOUT'});computeIntents();
    log('TEMPORAL ECHO baiting the Striker line.');banner('TEMPORAL ECHO','DECOY DEPLOYED');}
- if(name==='d'){startMission(3);G.bossPhase=2;const core=G.units.find(x=>x.kind==='core');core.hp=52;core.y=2;
+ if(name==='d'){startMission(3);G.bossPhase=2;const core=G.units.find(x=>x.kind==='core');core.hp=52;core.x=4;core.y=0;
+   const cmd2=G.units.find(x=>x.kind==='commander');if(cmd2){cmd2.x=7;cmd2.y=2;}
    G.sel=G.units[2];G.mode='hijack';computeIntents();
    log('FRACTURE PROTOCOL — hijack the guards, echo the pulse, strike the core.');
    banner('NEXUS CORE','PHASE 2 · FRACTURE PROTOCOL');}
