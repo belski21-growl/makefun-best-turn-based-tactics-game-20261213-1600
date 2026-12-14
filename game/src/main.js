@@ -253,10 +253,12 @@ const shot=new URLSearchParams(location.search).get('shot');
 function stage(name){
  $('menu').style.display='none';
  if(name==='a'){startMission(0);
-   const pos=[[1,6],[2,8],[4,7],[6,6]];G.units.filter(x=>x.side==='player')
+   const pos=[[0,6],[2,8],[5,8],[7,6]];G.units.filter(x=>x.side==='player')
     .forEach((x,i)=>{x.x=pos[i][0];x.y=pos[i][1];});
+   const epos=[[1,2],[7,2],[4,2],[8,4],[4,0]];
+   G.units.filter(x=>x.side==='enemy').forEach((x,i)=>{if(epos[i]){x.x=epos[i][0];x.y=epos[i][1];}});
    const u=G.units[3];G.sel=u;G.mode='attack';
-   G.hover={x:4,y:1};computeIntents();log('Marksman lines up the COMMANDER — preview is exact.');}
+   G.hover={x:4,y:0};computeIntents();log('Marksman lines up the COMMANDER — preview is exact.');}
  if(name==='b'){startMission(0);const eng=G.units[2];eng.x=4;eng.y=5;G.sel=eng;G.mode='hijack';
    const cmd=G.units.find(x=>x.kind==='commander');cmd.redirect=1;computeIntents();
    log('SIGNAL HIJACK: COMMANDER redirected against its own network.');banner('SIGNAL HIJACKED','TARGET REDIRECTED');}

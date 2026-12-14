@@ -17,7 +17,7 @@ const ray=new THREE.Raycaster();
 const V=(x,y,z=0)=>new THREE.Vector3(x-4,z,y-4);
 const COND='"Noto Sans Display Condensed","Arial Narrow",sans-serif';
 const MONO='"DejaVu Sans Mono",Consolas,monospace';
-const CAM=new THREE.Vector3(12.6,15.2,12.6),LOOK=new THREE.Vector3(0,0,-0.5);
+const CAM=new THREE.Vector3(13.9,16.8,13.9),LOOK=new THREE.Vector3(0,0,-0.5);
 
 function init(){
  const wrap=document.getElementById('wrap');
@@ -45,7 +45,7 @@ function init(){
 }
 function seeded(n){let s=n*9973+7;return()=>{s=(s*1103515245+12345)%2147483648;return s/2147483648;};}
 function building(x,z,w,h,d,th,rnd,ruined=false){
- const g=new THREE.Group();g.position.set(x,-0.55,z);g.rotation.y=(rnd()-0.5)*0.12;
+ const g=new THREE.Group();g.position.set(x,-0.55,z);g.rotation.y=(rnd()-0.5)*0.04;
  const seed=Math.abs(Math.floor(x*131+z*57+h*17))+11;
  const f=facade(seed,th.facade);
  const mat=new THREE.MeshStandardMaterial({map:f.map,roughness:0.78,metalness:0.32,
@@ -53,6 +53,7 @@ function building(x,z,w,h,d,th,rnd,ruined=false){
  const roofM=M(0x24384e,0.85,0.5);
  const body=new THREE.Mesh(box(w,h,d),[mat,mat,roofM,roofM,mat,mat]);
  body.position.y=h/2;body.castShadow=true;body.receiveShadow=true;g.add(body);
+ g.add(mesh(box(w+0.9,0.3,d+0.9),M(0x3a4c60,0.9,0.35),0,0.08,0)); // block plinth: building sits on its lot, never on road
  g.add(mesh(box(w+0.24,0.24,d+0.24),M(0x1c3048,0.8,0.55),0,h+0.1,0));
  if(rnd()>0.45){const tw=mesh(box(w*0.55,h*0.34,d*0.55),mat,-w*0.14,h+h*0.17,0); // setback tower
   tw.castShadow=true;g.add(tw);
@@ -137,13 +138,13 @@ function buildEnv(th){
  ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;envGroup.add(ground);
  const grid=new THREE.GridHelper(64,64,th.glow,0x1c4a72);
  grid.position.y=-0.56;grid.material.transparent=true;grid.material.opacity=0.06;envGroup.add(grid);
- for(const[swx,swz,swr]of[[0,-6.1,0],[0,6.1,0],[-6.1,0,Math.PI/2],[6.1,0,Math.PI/2]]){
-  const walk=mesh(box(19,0.06,1.1),M(0x54687c,0.9,0.25),swx,-0.5,swz);walk.rotation.y=swr;
+ for(const[swx,swz,swr]of[[0,-5.55,0],[0,5.55,0],[-5.55,0,Math.PI/2],[5.55,0,Math.PI/2]]){
+  const walk=mesh(box(12.2,0.06,1.0),M(0x54687c,0.9,0.25),swx,-0.5,swz);walk.rotation.y=swr;
   walk.receiveShadow=true;envGroup.add(walk);} // sidewalks ring the plaza
  // streets: dark asphalt bands with glowing lane markings flanking the board
  for(const[rx,rz,rot]of[[0,-7.6,0],[0,7.6,0],[-7.6,0,Math.PI/2],[7.6,0,Math.PI/2]]){
   const asp=asphalt(G.mission*13+Math.floor(rx+rz)+20);asp.repeat.set(7,1);
-  const road=mesh(box(30,0.05,3.1),
+  const road=mesh(box(19.4,0.05,3.1),
    new THREE.MeshStandardMaterial({map:asp,roughness:0.92,metalness:0.2}),rx,-0.53,rz);road.rotation.y=rot;
   road.receiveShadow=true;envGroup.add(road);
   for(let i=-7;i<=7;i++){
@@ -160,7 +161,7 @@ function buildEnv(th){
  building(-13.6,12.6,4.2,1.5,3.4,th,rnd,true);
  building(13.8,12.4,4.4,1.7,3.6,th,rnd,true);
  // foreground rubble silhouettes framing the bottom corners
- for(const[fx,fz,fs]of[[-8.6,8.8,1.6],[8.9,8.4,1.9],[-10.5,6.8,1.2],[10.8,6.2,1.3]]){
+ for(const[fx,fz,fs]of[[-10.9,10.9,1.6],[11.1,10.7,1.9],[-12.4,9.9,1.2],[12.6,9.7,1.3]]){
   const rock=mesh(box(fs,fs*0.55,fs*0.8),
    new THREE.MeshStandardMaterial({map:rubble(Math.floor(fx*10+fz)),roughness:0.97,metalness:0.1}),
    fx,-0.35,fz);rock.rotation.y=fx*0.3;rock.rotation.z=0.12;envGroup.add(rock);
@@ -168,7 +169,7 @@ function buildEnv(th){
   rebar.rotation.z=0.7;envGroup.add(rebar);}
  // BACKGROUND skyline, taller and further
  for(let i=0;i<24;i++){
-  const a=Math.PI*(0.74+i/24*0.92)+rnd()*0.04,d=21+rnd()*7;
+  const a=Math.PI*(1.04+i/24*0.92)+rnd()*0.03,d=21+rnd()*7;
   building(Math.cos(a)*d,Math.sin(a)*d,2.4+rnd()*2.4,5+rnd()*9,2.6,th,rnd,rnd()>0.7);
  }
  // energy dome + beam over the district
@@ -181,16 +182,16 @@ function buildEnv(th){
  envGroup.add(mesh(cyl(0.12,0.6,18,12),
   new THREE.MeshBasicMaterial({color:th.glow,transparent:true,opacity:0.25,depthWrite:false}),-8,8.5,-11));
  // relay towers, street lamps, wrecks, debris
- for(const[tx,tz,th2]of[[-6.8,-6.8,6.5],[7,-6.6,5.2],[-7,3.4,4.6]]){
+ for(const[tx,tz,th2]of[[-5.55,-5.55,6.5],[5.55,-5.55,5.2],[-5.55,3.4,4.6]]){
   const tw=new THREE.Group();tw.position.set(tx,-0.55,tz);
   tw.add(mesh(cyl(0.09,0.32,th2,8),M(0x2c4258,0.6,0.85),0,th2/2,0));
   for(let i=1;i<=3;i++)tw.add(mesh(box(1.6-i*0.32,0.07,0.07),M(0x2c4258,0.6,0.85),0,th2*i/3.4,0));
   tw.add(mesh(sph(0.17),glow(0xff5a4e,2.4),0,th2+0.16,0));envGroup.add(tw);
  }
- for(const[lx,lz]of[[-6.2,-6.2],[6.2,-6.2],[-6.2,6.2],[6.2,6.2],[0,-6.4],[-6.4,0],[6.4,0]])
+ for(const[lx,lz]of[[-5.55,-5.55],[5.55,-5.55],[-5.55,5.55],[5.55,5.55],[0,-5.55],[-5.55,0],[5.55,0]])
   streetLamp(lx,lz,th);
- wreck(-6.6,7.7,0.4,th);wreck(6.9,-7.7,-0.3,th);wreck(7.8,4.6,1.2,th);
- for(const[bx,bz]of[[-6.4,5.2],[6.5,5.6],[-5.8,-6.6],[7.2,-3.4]]){ // burning barrels, warm pools of light
+ wreck(-11.2,7.7,0.4,th);wreck(11.4,-7.7,-0.3,th);wreck(10.9,4.6,1.2,th);
+ for(const[bx,bz]of[[-5.55,4.6],[5.55,4.9],[-4.8,-5.55],[5.55,-3.4]]){ // burning barrels, warm pools of light
   const bar=mesh(cyl(0.3,0.3,0.78,14),M(0x6e3a22,0.65,0.65),bx,-0.16,bz);envGroup.add(bar);
   const flame=mesh(new THREE.ConeGeometry(0.3,0.85,12),
    new THREE.MeshBasicMaterial({color:0xff8a3d,transparent:true,opacity:0.75,depthWrite:false}),bx,0.62,bz);
@@ -199,7 +200,7 @@ function buildEnv(th){
    new THREE.MeshBasicMaterial({color:0xffd166,transparent:true,opacity:0.9,depthWrite:false}),bx,0.55,bz);
   core2.name='fireGlow';envGroup.add(core2);
 }
- for(let i=0;i<9;i++){const a=rnd()*Math.PI*2,d=5.6+rnd()*4.5; // rain puddles catching neon
+ for(let i=0;i<9;i++){const a=rnd()*Math.PI*2,d=3.2+rnd()*2.2; // rain puddles catching neon
   const pud=mesh(new THREE.CircleGeometry(0.5+rnd()*0.8,20),
    new THREE.MeshBasicMaterial({color:th.glow,transparent:true,opacity:0.13,depthWrite:false}),
    Math.cos(a)*d,-0.47,Math.sin(a)*d);pud.rotation.x=-Math.PI/2;pud.castShadow=false;envGroup.add(pud);}
@@ -210,8 +211,8 @@ function buildEnv(th){
  const embers=new THREE.Points(embGeo,new THREE.PointsMaterial({color:0xffa04d,size:0.07,
   transparent:true,opacity:0.85,depthWrite:false}));
  embers.name='embers';envGroup.add(embers);
- for(let i=0;i<46;i++){ // rubble scattered on streets and sidewalks
-  const a=rnd()*Math.PI*2,d=6+rnd()*5.5;
+ for(let i=0;i<46;i++){ // rubble on plaza and sidewalk only, road stays clear
+  const a=rnd()*Math.PI*2,d=4.7+rnd()*1.1;
   const rock=mesh(box(0.16+rnd()*0.5,0.12+rnd()*0.34,0.16+rnd()*0.5),
    M(rnd()>0.5?0x46586c:0x39526e,0.95,0.2),Math.cos(a)*d,-0.42,Math.sin(a)*d);
   rock.rotation.y=rnd()*3;envGroup.add(rock);
@@ -251,7 +252,7 @@ function buildBoard(th){
  const wash=mesh(new THREE.PlaneGeometry(30,30),
   new THREE.MeshBasicMaterial({color:0x8a5a34,transparent:true,opacity:0.13,depthWrite:false}),0,-0.075,0);
  wash.rotation.x=-Math.PI/2;wash.castShadow=false;boardGroup.add(wash); // warm scorched-earth tint
- for(const[sx,sz,sr]of[[-5.6,3.4,0.5],[5.8,2.2,-0.4],[-4.4,-5.8,0.2],[4.8,-5.4,0.9]]){
+ for(const[sx,sz,sr]of[[-5.35,3.4,0.5],[5.35,2.2,-0.4],[-4.4,-5.35,0.2],[4.8,-5.3,0.9]]){
   for(let r2=0;r2<3;r2++)for(let i2=0;i2<6;i2++){ // long sandbag lines framing the fight
    const bag=mesh(new THREE.CapsuleGeometry(0.13,0.2,4,10),M(r2%2?0x8a764f:0x6e5c3a,0.95,0.08),
     sx+Math.cos(sr)*(i2-2.5)*0.27,0.02+r2*0.2,sz-Math.sin(sr)*(i2-2.5)*0.27);
@@ -270,7 +271,7 @@ function buildBoard(th){
   const rock=mesh(box(0.1+drnd()*0.34,0.08+drnd()*0.2,0.1+drnd()*0.34),
    M(drnd()>0.5?0x4a5c70:0x3a4c60,0.95,0.2),Math.cos(a)*d,0.02,Math.sin(a)*d);
   rock.rotation.y=drnd()*3;boardGroup.add(rock);}
- for(const[cx,cz,cc]of[[-6.2,-3.2,0x37e0ff],[6.4,-4.4,0xff3d5e],[-5.6,5.8,0x37e0ff],[6.8,4.2,0xff3d5e],[0.4,-6.8,0xff3d5e]]){
+ for(const[cx,cz,cc]of[[-5.35,-3.2,0x37e0ff],[5.35,-4.4,0xff3d5e],[-5.35,5.35,0x37e0ff],[5.35,3.6,0xff3d5e],[0.4,-5.35,0xff3d5e]]){
   for(let i=0;i<6;i++){const hgt=0.5+((i*37)%10)/7;
    const cry=mesh(new THREE.ConeGeometry(0.16,hgt,6),
     new THREE.MeshStandardMaterial({color:cc,roughness:0.2,metalness:0.3,emissive:cc,emissiveIntensity:0.75,transparent:true,opacity:0.92}),
@@ -278,7 +279,7 @@ function buildBoard(th){
    cry.rotation.z=Math.cos(i*2.4)*0.32;cry.rotation.x=Math.sin(i*2.4)*0.32;boardGroup.add(cry);}
   const orb2=mesh(sph(0.13,14),glow(cc,2.4),cx,1.15,cz);orb2.name='relayOrb';boardGroup.add(orb2);}
  // burning crater foreground: explosion aftermath framing the fight
- for(const[fx2,fz2]of[[-7.4,7.6],[7.8,7.2]]){
+ for(const[fx2,fz2]of[[-10.6,10.4],[10.9,10.2]]){
   const flame=mesh(new THREE.ConeGeometry(0.85,1.9,14),
    new THREE.MeshBasicMaterial({color:0xff7a2e,transparent:true,opacity:0.72,depthWrite:false}),fx2,0.55,fz2);
   flame.name='fireGlow';boardGroup.add(flame);
@@ -286,7 +287,7 @@ function buildBoard(th){
    new THREE.MeshBasicMaterial({color:0xffd166,transparent:true,opacity:0.9,depthWrite:false}),fx2,0.35,fz2);
   fcore.name='fireGlow';boardGroup.add(fcore);}
  // stairs and ramps up to the plaza edges: elevation reads as architecture
- for(const[rx,rz,ry]of[[0,6.4,0],[0,-6.4,Math.PI],[-6.4,0,Math.PI/2],[6.4,0,-Math.PI/2]]){
+ for(const[rx,rz,ry]of[[0,5.55,0],[0,-5.55,Math.PI],[-5.55,0,Math.PI/2],[5.55,0,-Math.PI/2]]){
   for(let i=0;i<4;i++){const step=mesh(box(3.4-i*0.3,0.13,0.42),M(0x3d5878,0.75,0.6),
     rx+Math.sin(ry)*(i*0.4),-0.02+i*0.05,rz+Math.cos(ry)*(i*0.4));step.rotation.y=ry;boardGroup.add(step);}
   const ramp=mesh(box(1.3,0.09,2.4),M(0x46586c,0.8,0.55),
@@ -375,7 +376,7 @@ function syncUnits(dt){
  for(const u of G.units){
   if(u.hp<=0)continue;alive.add(u.uid);
   let o=unitObjs.get(u.uid);
-  if(!o){o=buildUnit(u);if(u.side==='player')o.scale.set(0.68,0.88,0.68);else o.scale.setScalar(u.kind==='core'?1.5:1.17);o.position.copy(V(u.x,u.y,0.11));
+  if(!o){o=buildUnit(u);if(u.side==='player')o.scale.set(0.72,0.92,0.72);else o.scale.setScalar(u.kind==='core'?1.45:1.05);o.position.copy(V(u.x,u.y,0.11));
    o.rotation.y=u.side==='player'?0.62:0.88;unitObjs.set(u.uid,o);dynGroup.add(o);}
   o.position.lerp(V(u.x,u.y,0.11),Math.min(1,dt*7));
   o.position.y=0.11+(u.kind==='core'?Math.sin(G.time*1.6)*0.07:Math.sin(G.time*2.2+u.anim)*0.018);
@@ -469,11 +470,11 @@ function syncDyn(){
  for(const ec of G.echoes){
   const owner=G.units.find(u=>u.name===ec.of);
   const ghost=ghostOf(owner?owner.kind:'scout','#7ee7ff');
-  ghost.position.copy(V(ec.x,ec.y,0.11));ghost.rotation.y=0.62;ghost.scale.set(0.68,0.88,0.68);dynGroup.add(ghost);
+  ghost.position.copy(V(ec.x,ec.y,0.11));ghost.rotation.y=0.62;ghost.scale.set(0.72,0.92,0.72);dynGroup.add(ghost);
   for(let gi=1;gi<=2;gi++){const trail=ghostOf(owner?owner.kind:'scout','#7ee7ff'); // echo afterimages
    trail.traverse(n=>{if(n.isMesh)n.material.opacity=0.4-gi*0.13;});
    trail.position.copy(V(ec.x-gi*0.32,ec.y+gi*0.32,0.11));trail.rotation.y=0.62;
-   trail.scale.set(0.68,0.88,0.68);dynGroup.add(trail);}
+   trail.scale.set(0.72,0.92,0.72);dynGroup.add(trail);}
   dynGroup.add(flatRing(ec.x,ec.y,0.56,0x7ee7ff,0.95));
   const path=owner&&G.lastPath[owner.uid];
   if(path)for(let i=0;i<path.length;i++){
@@ -535,9 +536,9 @@ function drawLabels(){
  const sorted=[...G.units].filter(u=>u.hp>0).sort((a,b)=>(a.x+a.y)-(b.x+b.y));
  sorted.forEach((u,ui)=>{
   const headY=u.kind==='core'?3.35:u.kind==='commander'?3.3:u.side==='player'?1.95:2.55;
-  const p=project(V(u.x,u.y,headY));if(p.behind)return;p.y-=(ui%2)*17;
+  const p=project(V(u.x,u.y,headY));if(p.behind)return;p.y-=(ui%3)*15;
   pill(c,p.x,p.y,u.name,u.side==='player'?'#54e0ff':'#ff8a7a',
-   u.side==='player'?'rgba(6,26,48,.9)':'rgba(48,12,16,.9)','800 15px '+COND);
+   u.side==='player'?'rgba(6,26,48,.9)':'rgba(48,12,16,.9)','800 13.5px '+COND);
   const seg=10,on=Math.round(Math.max(0,u.hp/u.maxhp)*seg),w=seg*7;
   for(let i=0;i<seg;i++){c.fillStyle=i<on?(u.side==='player'?'#54e0ff':'#ff6a5c'):'rgba(30,50,74,.92)';
    c.fillRect(p.x-w/2+i*7,p.y+14,5.5,5);}

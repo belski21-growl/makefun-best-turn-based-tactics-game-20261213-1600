@@ -63,9 +63,9 @@ export function addWarzone(group,th,rnd,mission){
  // smoke columns rising from ruined blocks and wrecks
  smoke(group,-9.5,4.6,-10.5,1.5);smoke(group,5.2,3.4,-11.5,1.15);
  smoke(group,-12.8,5,-0.5,1.35);smoke(group,12.8,5.4,0,1.25);
- smoke(group,6.9,0.8,-7.7,0.8);smoke(group,-6.6,0.8,7.7,0.75);
+ smoke(group,11.4,0.8,-7.7,0.8);smoke(group,-11.2,0.8,7.7,0.75);
  // searchlight beams sweeping from relay towers
- for(const[sx,sz,tilt,ry]of[[-6.8,-6.8,0.72,0.6],[7,-6.6,0.8,-0.5],[-7,3.4,0.9,1.1]]){
+ for(const[sx,sz,tilt,ry]of[[-5.55,-5.55,0.72,0.6],[5.55,-5.55,0.8,-0.5],[-5.55,3.4,0.9,1.1]]){
   const beam=mesh(new THREE.ConeGeometry(0.65,10,20,1,true),
    new THREE.MeshBasicMaterial({color:0xaef4ff,transparent:true,opacity:0.045,
     side:THREE.DoubleSide,depthWrite:false}),sx,3.4,sz);
@@ -87,26 +87,26 @@ export function addWarzone(group,th,rnd,mission){
  fire(rail,8.2,4.75,0.3,0.9);smoke(rail,8.2,5.8,0.3,0.85);
  group.add(rail);
  // street-level war dressing, clear of the 9x9 fight area
- jersey(group,-5.9,7.9,0.25,mission*3+1);jersey(group,5.7,8.1,-0.2,mission*3+2);
- jersey(group,-8.2,-3.8,Math.PI/2,mission*3+3);jersey(group,8.3,3.6,Math.PI/2,mission*3+4);
- hedgehog(group,-7.6,5.9,0.5);hedgehog(group,7.7,-5.7,1.1);hedgehog(group,8,6.4,0.2);
- drone(group,6.4,7.4,0.7);drone(group,-7.9,-6.9,-0.5);
- crates(group,-6.3,-7.9,0.4,th);crates(group,7.9,6.9,-0.3,th);crates(group,-8.4,1.8,0.9,th);
+ jersey(group,-3.9,5.55,0,mission*3+1);jersey(group,3.9,5.55,0,mission*3+2);
+ jersey(group,-5.55,-3.8,Math.PI/2,mission*3+3);jersey(group,5.55,4.7,Math.PI/2,mission*3+4);
+ hedgehog(group,-5.55,1.9,0.5);hedgehog(group,5.55,-1.9,1.1);hedgehog(group,-1.9,-5.55,0.2);
+ drone(group,10.8,10.6,0.7);drone(group,-10.7,-10.6,-0.5);
+ crates(group,-5.35,-4.6,0.4,th);crates(group,10.6,9.9,-0.3,th);crates(group,-10.8,1.8,0.9,th);
  // scattered shell casings and glowing debris on the streets
- for(let i=0;i<42;i++){const a=rnd()*Math.PI*2,d=5.8+rnd()*4.6;
+ for(let i=0;i<42;i++){const a=rnd()*Math.PI*2,d=4.6+rnd()*1.2;
   const casing=mesh(cyl(0.028,0.034,0.16,8),M(0xc9a44d,0.4,0.9),Math.cos(a)*d,-0.44,Math.sin(a)*d);
   casing.rotation.z=Math.PI/2;casing.rotation.y=rnd()*3;casing.castShadow=false;group.add(casing);}
 }
 export function addBoardWar(group,th,rnd,mission){
  // fresh explosion scars with fire, smoke and thrown debris
- for(const[fx,fz,s]of[[-6.9,-5.9,1],[7.1,5.9,0.9],[-7.3,6.6,0.8]]){
+ for(const[fx,fz,s]of[[-5.35,-5.35,1],[5.35,5.35,0.9],[-5.35,5.35,0.8]]){
   fire(group,fx,-0.05,fz,s);smoke(group,fx,0.9*s,fz,0.72*s);
   for(let i=0;i<9;i++){const a=i/9*Math.PI*2;
    const chunk=mesh(box(0.14+rnd()*0.22,0.1+rnd()*0.16,0.14+rnd()*0.22),
     M(rnd()>0.5?0x46586c:0x2c3646,0.95,0.2),fx+Math.cos(a)*(0.7+rnd()*0.8),0.04,fz+Math.sin(a)*(0.7+rnd()*0.8));
    chunk.rotation.y=rnd()*3;group.add(chunk);}}
  // signal pylons: hijack network made physical at the field edges
- for(const[px,pz,mine]of[[-6.1,0.2,true],[6.2,-0.4,false],[0.3,6.5,true],[-0.5,-6.6,false]]){
+ for(const[px,pz,mine]of[[-5.55,0.2,true],[5.55,-0.4,false],[0.3,5.55,true],[-0.5,-5.55,false]]){
   const col=mine?0x37e0ff:0xff5a6e;
   group.add(mesh(cyl(0.09,0.2,1.7,8),M(0x2c4258,0.55,0.85),px,0.8,pz));
   const orb=mesh(sph(0.17,16),glow(col,2.5),px,1.82,pz);orb.name='relayOrb';group.add(orb);

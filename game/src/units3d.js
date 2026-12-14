@@ -41,8 +41,8 @@ function gun(dark,accM,trim,len=1.05){
 function humanoid(u){
  const g=new THREE.Group();
  const acc=new THREE.Color(u.color),visor=u.kind==='scout'?0x52ffb8:0x7ee7ff;
- const armor=M(0xcfe0ee,0.34,0.78,0.05),armor2=M(acc.clone().lerp(new THREE.Color(0xffffff),0.35),0.3,0.7,0.22),
-  dark=M(0x22364e,0.42,0.88),joint=M(0x16263a,0.55,0.8),accM=M(acc.clone().lerp(new THREE.Color(0x54e0ff),0.45),0.28,0.7,0.55),
+ const armor=M(0x7e9cb4,0.42,0.85,0.03),armor2=M(acc.clone().lerp(new THREE.Color(0xdfeaf2),0.3),0.32,0.72,0.2),
+  dark=M(0x1a2a3e,0.5,0.85),joint=M(0x16263a,0.55,0.8),accM=M(acc.clone().lerp(new THREE.Color(0x54e0ff),0.45),0.28,0.7,0.55),
   visorM=glow(visor,3.2),trim=glow(0x54e0ff,2);
  const bulk=u.kind==='vanguard'?1.28:u.kind==='scout'?0.84:1;
  // dynamic pose per specialist: hip height, torso lean, joint chains
@@ -98,6 +98,8 @@ function humanoid(u){
  });
  // helmet: dome, brow, face plate, visor, jaw, crest, side pods
  const helm=mesh(sph(0.2),armor,0,1.66,0);helm.scale.set(0.94,1.06,1);U.add(helm);
+ U.add(plate(dark,0.34,0.05,0.3,0,1.8,0.02)); // helmet brim plate
+ U.add(plate(trim,0.3,0.025,0.03,0,1.6,0.22)); // visor lower light line
  U.add(plate(dark,0.3,0.09,0.1,0,1.74,0.13,-0.15));
  U.add(plate(dark,0.27,0.22,0.09,0,1.58,0.15));
  U.add(plate(visorM,0.25,0.06,0.035,0,1.66,0.21));
@@ -147,6 +149,9 @@ function humanoid(u){
  U.add(plate(dark,0.13,0.3,0.09,0.3*bulk,0.62,0.1,0.15)); // thigh holster
  U.add(plate(trim,0.05,0.2,0.04,-0.2*bulk,1.3,0.22));U.add(plate(trim,0.05,0.2,0.04,0.2*bulk,1.3,0.22));
  for(const arm of POSE.arms)U.add(mesh(sph(0.1*bulk),accM,...arm[1])); // elbow pads
+ for(let i=0;i<3;i++)U.add(plate(dark,0.11,0.15,0.07,-0.16+i*0.16,0.9,0.2)); // chest rig pouches
+ U.add(mesh(sph(0.045),glow(0xfff2c9,2.4),-0.42*bulk,1.52,0.14)); // shoulder lamp
+ U.add(plate(dark,0.4*bulk,0.06,0.3,0,0.86,0.02)); // utility belt
  return g;
 }
 
