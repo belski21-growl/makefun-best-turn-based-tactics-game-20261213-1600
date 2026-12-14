@@ -256,12 +256,12 @@ function stage(name){
  if(name==='a'){startMission(0);
    const pos=[[4,6],[0,6],[7,5],[2,8]];G.units.filter(x=>x.side==='player')
     .forEach((x,i)=>{x.x=pos[i][0];x.y=pos[i][1];});
-   const epos=[[0,2],[7,2],[5,1],[8,1],[2,0]];
+   const epos=[[1,2],[8,2],[6,1],[8,0],[2,0]];
    G.units.filter(x=>x.side==='enemy').forEach((x,i)=>{if(epos[i]){x.x=epos[i][0];x.y=epos[i][1];}});
    const u=G.units[3];G.sel=u;G.mode='attack';
    G.hover={x:2,y:0};computeIntents();log('Marksman lines up the COMMANDER — preview is exact.');}
  if(name==='b'){startMission(1);
-   const pos=[[1,7],[0,5],[4,5],[7,7]];G.units.filter(x=>x.side==='player').forEach((x,i)=>{x.x=pos[i][0];x.y=pos[i][1];});
+   const pos=[[0,7],[0,5],[4,5],[6,7]];G.units.filter(x=>x.side==='player').forEach((x,i)=>{x.x=pos[i][0];x.y=pos[i][1];});
    const epos=[[1,2],[7,2],[4,2],[8,0],[4,1]];G.units.filter(x=>x.side==='enemy').forEach((x,i)=>{if(epos[i]){x.x=epos[i][0];x.y=epos[i][1];}});
    const eng=G.units[2];G.sel=eng;G.mode='hijack';G.relayMine=true;G.energy=3;
    const cmd=G.units.find(x=>x.kind==='commander');cmd.redirect=1;
@@ -280,9 +280,9 @@ function stage(name){
    log('TEMPORAL ECHO: every hostile intent now hunts a ghost.');
    banner('TEMPORAL ECHO','DECOY DEPLOYED · FIRE DRAWN');}
  if(name==='d'){startMission(3);
-   const pos=[[2,6],[0,5],[6,6],[8,7]];G.units.filter(x=>x.side==='player').forEach((x,i)=>{x.x=pos[i][0];x.y=pos[i][1];});
+   const pos=[[2,6],[0,5],[5,6],[7,7]];G.units.filter(x=>x.side==='player').forEach((x,i)=>{x.x=pos[i][0];x.y=pos[i][1];});
    G.bossPhase=3;const core=G.units.find(x=>x.kind==='core');core.hp=34;core.x=4;core.y=0;
-   const cmd2=G.units.find(x=>x.kind==='commander');if(cmd2){cmd2.x=7;cmd2.y=1;}
+   const cmd2=G.units.find(x=>x.kind==='commander');if(cmd2){cmd2.x=6;cmd2.y=1;}
    G.sel=G.units[0];G.mode='attack';G.hover={x:4,y:0};
    fx('beam',3,7,4,0,'#ffd166');fx('beam',8,8,4,0,'#37e0ff');fx('boom',4,0,4,0,'#ff3d7e');
    computeIntents();

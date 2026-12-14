@@ -339,17 +339,36 @@ function ensureBuilt(){
  buildEnv(th);buildBoard(th);
  for(const[,o]of unitObjs)dynGroup.remove(o);unitObjs.clear();
 }
+// Units are modelled facing +Z (face, chest, gun barrel). Face the actual
+// opponent: enemy intent target, selected hero's hovered/hijack target, else
+// nearest foe. Cheat the facing vector toward the camera so the face and
+// weapon read in 3/4 view without ever turning away from the target side.
+const wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a));
+function facingAngle(u){
+ let t=null;
+ if(u.side==='enemy'&&u.intent&&u.intent.target)t=u.intent.target;
+ else if(u.side==='player'&&G.sel===u&&G.hover)
+  t=G.units.find(e=>e.side==='enemy'&&e.hp>0&&e.x===G.hover.x&&e.y===G.hover.y);
+ if(!t&&u.side==='player'&&G.sel===u&&G.mode==='hijack')
+  t=G.units.find(e=>e.kind==='commander'&&e.hp>0);
+ if(!t){const foes=G.units.filter(e=>e.side!==u.side&&e.hp>0);
+  foes.sort((a,b)=>(Math.abs(a.x-u.x)+Math.abs(a.y-u.y))-(Math.abs(b.x-u.x)+Math.abs(b.y-u.y)));
+  t=foes[0];}
+ if(!t||(t.x===u.x&&t.y===u.y))return u.side==='player'?Math.PI:0;
+ const dx=t.x-u.x,dy=t.y-u.y,len=Math.hypot(dx,dy);
+ const camLen=Math.hypot(CAM.x,CAM.z),w=u.side==='player'?0.62:0.3;
+ return Math.atan2(dx/len+w*CAM.x/camLen,dy/len+w*CAM.z/camLen);
+}
 function syncUnits(dt){
  const alive=new Set();
  for(const u of G.units){
   if(u.hp<=0)continue;alive.add(u.uid);
   let o=unitObjs.get(u.uid);
   if(!o){o=buildUnit(u);if(u.side==='player')o.scale.set(0.95,1.16,0.95);else o.scale.setScalar(u.kind==='core'?(SHOT==='d'?2.15:1.38):1.02);o.position.copy(V(u.x,u.y,0.11));
-   o.rotation.y=u.side==='player'?0.62:0.88;unitObjs.set(u.uid,o);dynGroup.add(o);}
+   o.rotation.y=facingAngle(u);unitObjs.set(u.uid,o);dynGroup.add(o);}
   o.position.lerp(V(u.x,u.y,0.11),Math.min(1,dt*7));
   o.position.y=0.11+(u.kind==='core'?Math.sin(G.time*1.6)*0.07:Math.sin(G.time*2.2+u.anim)*0.018);
-  const want=u.side==='player'?0.62:0.88;
-  o.rotation.y+=(want-o.rotation.y)*Math.min(1,dt*6);
+  o.rotation.y+=wrapA(facingAngle(u)-o.rotation.y)*Math.min(1,dt*6);
   if(u.kind==='core')o.traverse(n=>{if(n.name.startsWith('coreRing')){n.rotation.z+=dt*0.7;n.rotation.y+=dt*0.4;}});
   const dim=(u.moved&&u.acted&&u.side==='player')?0.55:1;
   o.traverse(n=>{if(n.isMesh){n.material.transparent=dim<1;n.material.opacity=dim;}});
@@ -434,10 +453,11 @@ function syncDyn(){
  for(const ec of G.echoes){
   const owner=G.units.find(u=>u.name===ec.of);
   const ghost=ghostOf(owner?owner.kind:'scout','#bfefff');
-  ghost.position.copy(V(ec.x,ec.y,0.11));ghost.rotation.y=0.62;ghost.scale.set(0.8,1.08,0.8);dynGroup.add(ghost);
+  const echoFace=facingAngle({side:'player',x:ec.x,y:ec.y});
+  ghost.position.copy(V(ec.x,ec.y,0.11));ghost.rotation.y=echoFace;ghost.scale.set(0.8,1.08,0.8);dynGroup.add(ghost);
   for(let gi=1;gi<=2;gi++){const trail=ghostOf(owner?owner.kind:'scout','#bfefff'); // echo afterimages
    trail.traverse(n=>{if(n.isMesh)n.material.opacity=0.4-gi*0.13;});
-   trail.position.copy(V(ec.x-gi*0.32,ec.y+gi*0.32,0.11));trail.rotation.y=0.62;
+   trail.position.copy(V(ec.x-gi*0.32,ec.y+gi*0.32,0.11));trail.rotation.y=echoFace;
    trail.scale.set(0.8,1.08,0.8);dynGroup.add(trail);}
   dynGroup.add(flatRing(ec.x,ec.y,0.56,0xbfefff,0.95));
   const path=owner&&G.lastPath[owner.uid];
