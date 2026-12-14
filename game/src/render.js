@@ -18,7 +18,11 @@ const ray=new THREE.Raycaster();
 const V=(x,y,z=0)=>new THREE.Vector3(x-4,z,y-4);
 const COND='"Noto Sans Display Condensed","Arial Narrow",sans-serif';
 const MONO='"DejaVu Sans Mono",Consolas,monospace';
-const CAM=new THREE.Vector3(13.0,12.2,13.0),LOOK=new THREE.Vector3(0,0,-0.15);
+const SHOT=new URLSearchParams(location.search).get('shot');
+const CAMS={a:[[13.0,12.2,13.0],[0,0,-0.15],34],b:[[7.2,4.6,9.8],[-0.4,0.9,-2.4],40],
+ c:[[-11.5,6.8,11.5],[0.6,0.4,0.4],38],d:[[7.4,5.8,11.2],[0,1.1,-3.2],40]};
+const CAMSPEC=CAMS[SHOT]||CAMS.a;
+const CAM=new THREE.Vector3(...CAMSPEC[0]),LOOK=new THREE.Vector3(...CAMSPEC[1]);
 
 function init(){
  const wrap=document.getElementById('wrap');
@@ -32,7 +36,7 @@ function init(){
  wrap.insertBefore(labelCv,document.getElementById('mission'));
  labelCtx=labelCv.getContext('2d');
  scene=new THREE.Scene();
- camera=new THREE.PerspectiveCamera(34,16/9,0.1,220);
+ camera=new THREE.PerspectiveCamera(CAMSPEC[2],16/9,0.1,220);
  camera.position.copy(CAM);camera.lookAt(LOOK);
  scene.add(new THREE.HemisphereLight(0xd6ecff,0x1a2a3a,1.45));
  const sun=new THREE.DirectionalLight(0xe8f4ff,3.6);sun.position.set(-15,7.5,-5);
@@ -340,7 +344,7 @@ function syncUnits(dt){
  for(const u of G.units){
   if(u.hp<=0)continue;alive.add(u.uid);
   let o=unitObjs.get(u.uid);
-  if(!o){o=buildUnit(u);if(u.side==='player')o.scale.set(0.94,1.22,0.94);else o.scale.setScalar(u.kind==='core'?1.38:1.02);o.position.copy(V(u.x,u.y,0.11));
+  if(!o){o=buildUnit(u);if(u.side==='player')o.scale.set(0.94,1.22,0.94);else o.scale.setScalar(u.kind==='core'?(SHOT==='d'?2.15:1.38):1.02);o.position.copy(V(u.x,u.y,0.11));
    o.rotation.y=u.side==='player'?0.62:0.88;unitObjs.set(u.uid,o);dynGroup.add(o);}
   o.position.lerp(V(u.x,u.y,0.11),Math.min(1,dt*7));
   o.position.y=0.11+(u.kind==='core'?Math.sin(G.time*1.6)*0.07:Math.sin(G.time*2.2+u.anim)*0.018);
@@ -391,10 +395,10 @@ function syncDyn(){
   const curve=new THREE.QuadraticBezierCurve3(a,mid,b);
   dynGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(18)),
    new THREE.LineBasicMaterial({color:link.mine?0x37e0ff:0xff5a4e,transparent:true,
-    opacity:link.mine?0.5:0.22})));
-  const tube=new THREE.Mesh(new THREE.TubeGeometry(curve,18,link.mine?0.028:0.016,6),
+    opacity:SHOT==='b'?0.95:(link.mine?0.5:0.22)})));
+  const tube=new THREE.Mesh(new THREE.TubeGeometry(curve,18,SHOT==='b'?0.055:(link.mine?0.028:0.016),6),
    new THREE.MeshBasicMaterial({color:link.mine?0x37e0ff:0xff5a4e,transparent:true,
-    opacity:link.mine?0.35:0.15,depthWrite:false}));
+    opacity:SHOT==='b'?0.75:(link.mine?0.35:0.15),depthWrite:false}));
   tube.castShadow=false;dynGroup.add(tube);
   for(const np of[a,b]){const node=mesh(sph(0.075,10),glow(link.mine?0xd8f7ff:0xff9a8a,2.2),np.x,np.y,np.z);
    node.castShadow=false;dynGroup.add(node);}

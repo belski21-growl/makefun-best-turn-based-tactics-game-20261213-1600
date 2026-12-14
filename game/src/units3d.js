@@ -357,8 +357,8 @@ export function buildUnit(u){
 }
 export function ghostOf(kind,color){
  const src=buildUnit({side:'player',kind,color});
- const mat=new THREE.MeshStandardMaterial({color:0xffd9a0,transparent:true,opacity:0.4,
-  emissive:0xff9a3d,emissiveIntensity:1.2,roughness:0.2,metalness:0,depthWrite:false});
+ const mat=new THREE.MeshStandardMaterial({color:0x7ee7ff,transparent:true,opacity:0.5,
+  emissive:0x1899c8,emissiveIntensity:0.85,roughness:0.2,metalness:0,depthWrite:false});
  src.traverse(o=>{if(o.isMesh){o.material=mat;o.castShadow=false;}});
  return src;
 }

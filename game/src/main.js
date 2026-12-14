@@ -251,6 +251,7 @@ addEventListener('keydown',e=>{
 // ---- shot staging for screenshots ----
 const shot=new URLSearchParams(location.search).get('shot');
 function stage(name){
+ document.body.className='shot-'+name;
  $('menu').style.display='none';
  if(name==='a'){startMission(0);
    const pos=[[4,6],[0,8],[7,4],[1,6]];G.units.filter(x=>x.side==='player')
@@ -259,22 +260,35 @@ function stage(name){
    G.units.filter(x=>x.side==='enemy').forEach((x,i)=>{if(epos[i]){x.x=epos[i][0];x.y=epos[i][1];}});
    const u=G.units[3];G.sel=u;G.mode='attack';
    G.hover={x:3,y:0};computeIntents();log('Marksman lines up the COMMANDER — preview is exact.');}
- if(name==='b'){startMission(0);const pos=[[4,6],[0,8],[7,4],[1,6]];G.units.filter(x=>x.side==='player').forEach((x,i)=>{x.x=pos[i][0];x.y=pos[i][1];});
-   const epos=[[1,2],[7,1],[4,1],[8,0],[3,0]];G.units.filter(x=>x.side==='enemy').forEach((x,i)=>{if(epos[i]){x.x=epos[i][0];x.y=epos[i][1];}});
-   const eng=G.units[2];G.sel=eng;G.mode='hijack';
-   const cmd=G.units.find(x=>x.kind==='commander');cmd.redirect=1;computeIntents();
-   log('SIGNAL HIJACK: COMMANDER redirected against its own network.');banner('SIGNAL HIJACKED','TARGET REDIRECTED');}
- if(name==='c'){startMission(1);const sc=G.units[1];sc.x=3;sc.y=5;G.sel=sc;G.mode='echo';
+ if(name==='b'){startMission(1);
+   const pos=[[1,7],[0,5],[4,5],[7,7]];G.units.filter(x=>x.side==='player').forEach((x,i)=>{x.x=pos[i][0];x.y=pos[i][1];});
+   const epos=[[1,2],[7,2],[4,2],[8,0],[4,1]];G.units.filter(x=>x.side==='enemy').forEach((x,i)=>{if(epos[i]){x.x=epos[i][0];x.y=epos[i][1];}});
+   const eng=G.units[2];G.sel=eng;G.mode='hijack';G.relayMine=true;G.energy=3;
+   const cmd=G.units.find(x=>x.kind==='commander');cmd.redirect=1;
+   const sen=G.units.find(x=>x.kind==='sentinel');sen.hp=22;
+   fx('beam',eng.x,eng.y,cmd.x,cmd.y,'#37e0ff');fx('beam',cmd.x,cmd.y,sen.x,sen.y,'#ff4a3d');
+   computeIntents();
+   log('REDIRECT: MALACH turns on GORGON. Their network, our weapon.');
+   banner('SIGNAL HIJACKED','MALACH → GORGON · REDIRECT');}
+ if(name==='c'){startMission(2);
+   const pos=[[6,7],[3,5],[8,6],[1,8]];G.units.filter(x=>x.side==='player').forEach((x,i)=>{x.x=pos[i][0];x.y=pos[i][1];});
+   const epos=[[2,1],[6,1],[4,2],[8,0],[3,0]];G.units.filter(x=>x.side==='enemy').forEach((x,i)=>{if(epos[i]){x.x=epos[i][0];x.y=epos[i][1];}});
+   const sc=G.units[1];G.sel=sc;G.mode='echo';G.charge=2;
    G.lastPath[sc.uid]=[{x:3,y:8},{x:3,y:7},{x:3,y:6},{x:3,y:5}];
-   G.echoes.push({x:5,y:6,turns:2,of:'SCOUT'});computeIntents();
-   log('TEMPORAL ECHO baiting the Striker line.');banner('TEMPORAL ECHO','DECOY DEPLOYED');}
- if(name==='d'){startMission(3);const pos=[[4,6],[0,8],[7,4],[1,6]];G.units.filter(x=>x.side==='player').forEach((x,i)=>{x.x=pos[i][0];x.y=pos[i][1];});
-   G.bossPhase=2;const core=G.units.find(x=>x.kind==='core');core.hp=52;core.x=4;core.y=0;
+   G.echoes.push({x:5,y:6,turns:2,of:'JUNO · SCOUT'},{x:2,y:4,turns:1,of:'JUNO · SCOUT'});
+   fx('echo',5,6,5,6,'#bfefff');computeIntents();
+   log('TEMPORAL ECHO: every hostile intent now hunts a ghost.');
+   banner('TEMPORAL ECHO','DECOY DEPLOYED · FIRE DRAWN');}
+ if(name==='d'){startMission(3);
+   const pos=[[3,7],[1,6],[6,7],[8,8]];G.units.filter(x=>x.side==='player').forEach((x,i)=>{x.x=pos[i][0];x.y=pos[i][1];});
+   G.bossPhase=3;const core=G.units.find(x=>x.kind==='core');core.hp=34;core.x=4;core.y=0;
    const cmd2=G.units.find(x=>x.kind==='commander');if(cmd2){cmd2.x=7;cmd2.y=2;}
-   G.sel=G.units[2];G.mode='hijack';computeIntents();
-   log('FRACTURE PROTOCOL — hijack the guards, echo the pulse, strike the core.');
-   banner('NEXUS CORE','PHASE 2 · FRACTURE PROTOCOL');}
- refresh();if(name==='a')updatePreview();
+   G.sel=G.units[0];G.mode='attack';G.hover={x:4,y:0};
+   fx('beam',3,7,4,0,'#ffd166');fx('beam',8,8,4,0,'#37e0ff');fx('boom',4,0,4,0,'#ff3d7e');
+   computeIntents();
+   log('CORE EXPOSED: +4 damage taken. End it now.');
+   banner('NEXUS CORE','PHASE 3 · CORE EXPOSED');}
+ refresh();if(name==='b'){const eng=G.units[2],cmd=G.units.find(x=>x.kind==='commander');showHijackChoice(eng,cmd);}if(name==='a')updatePreview();
 }
 let last=performance.now();
 function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;G.time+=dt;
