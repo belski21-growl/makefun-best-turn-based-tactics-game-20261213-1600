@@ -10,17 +10,23 @@ function portrait(u){const A=u.color,visor=u.kind==='scout'?'#52ffb8':'#7ee7ff';
   scout:`<path d="M12 14 A15 15 0 0 1 38 10" fill="none" stroke="${A}" stroke-width="2.4"/><line x1="33" y1="9" x2="43" y2="2" stroke="${A}" stroke-width="2"/><circle cx="44" cy="2" r="2.4" fill="${A}"/>`,
   engineer:`<rect x="2" y="18" width="9" height="26" rx="2" fill="#22303f"/><circle cx="6.5" cy="25" r="2.6" fill="${A}"/><circle cx="6.5" cy="35" r="2.6" fill="${A}"/><circle cx="40" cy="38" r="6" fill="none" stroke="${A}" stroke-width="2"/>`,
   marksman:`<line x1="14" y1="40" x2="47" y2="26" stroke="#141e2a" stroke-width="4"/><rect x="42" y="22" width="7" height="4" fill="${A}"/><circle cx="30" cy="31" r="2.4" fill="${A}"/>`}[u.kind]||'';
- return `<svg viewBox="0 0 50 50" width="46" height="46" aria-hidden="true">
+ return `<svg viewBox="0 0 50 50" width="50" height="50" aria-hidden="true">
  <defs><linearGradient id="pg${u.kind}" x1="0" y1="0" x2="0" y2="1">
- <stop offset="0" stop-color="#16324f"/><stop offset="1" stop-color="#081627"/></linearGradient></defs>
+ <stop offset="0" stop-color="#1d4a78"/><stop offset="1" stop-color="#081627"/></linearGradient>
+ <linearGradient id="pa${u.kind}" x1="0" y1="0" x2="0" y2="1">
+ <stop offset="0" stop-color="#c9ddef"/><stop offset="1" stop-color="#54687e"/></linearGradient></defs>
  <rect width="50" height="50" fill="url(#pg${u.kind})"/>
- <path d="M8 50 L13 34 L37 34 L42 50 Z" fill="#54687e"/>
- <path d="M13 34 L37 34 L34 43 L16 43 Z" fill="${A}"/>
- <circle cx="25" cy="39" r="2.8" fill="#eafcff"/>
- <path d="M7 36 L14 33 L14 42 L8 44 Z" fill="${A}"/><path d="M43 36 L36 33 L36 42 L42 44 Z" fill="${A}"/>
- <path d="M15 20 a10 10 0 0 1 20 0 l-1 9 -18 0 Z" fill="#d7e6f2"/>
- <path d="M16 21 L35 21 L33 28 L18 28 Z" fill="#0a2438"/>
- <rect x="18" y="22.4" width="15" height="3.2" rx="1.6" fill="${visor}"/>${gear}</svg>`;}
+ <path d="M0 12 H50 M0 25 H50 M0 38 H50 M12 0 V50 M25 0 V50 M38 0 V50" stroke="rgba(126,231,255,.14)"/>
+ <circle cx="25" cy="24" r="19" fill="none" stroke="${A}" stroke-opacity=".45"/>
+ <path d="M5 50 L11 33 L39 33 L45 50 Z" fill="url(#pa${u.kind})"/>
+ <path d="M11 33 L39 33 L35 44 L15 44 Z" fill="${A}"/>
+ <path d="M15 44 L35 44 L33 50 L17 50 Z" fill="#22303f"/>
+ <circle cx="25" cy="39" r="3" fill="#eafcff"/>
+ <path d="M4 37 L12 32 L13 43 L6 46 Z" fill="${A}"/><path d="M46 37 L38 32 L37 43 L44 46 Z" fill="${A}"/>
+ <path d="M14 21 a11 11 0 0 1 22 0 l-1 10 -20 0 Z" fill="url(#pa${u.kind})"/>
+ <path d="M15 22 L36 22 L34 30 L17 30 Z" fill="#071c30"/>
+ <rect x="17.5" y="23.6" width="16" height="3.6" rx="1.8" fill="${visor}"/>
+ <path d="M14 21 a11 11 0 0 1 22 0" fill="none" stroke="#ffffff" stroke-opacity=".65" stroke-width="1.6"/>${gear}</svg>`;}
 const cv=document.getElementById('game'),c=cv.getContext('2d');
 const $=id=>document.getElementById(id);
 let W=1280,H=720,bannerT=0;
@@ -35,16 +41,18 @@ export function refresh(){
  $('turnSub').textContent='TURN '+G.turn+' · SENTINEL-09'+(G.mission===3?' · CORE PHASE '+G.bossPhase:'');
  $('hostiles').textContent=G.units.filter(u=>u.side==='enemy'&&u.hp>0).length;
  $('relayLbl').textContent='RELAY: '+(G.relayMine?'CAPTURED ✓':'HOSTILE');
- $('squad').innerHTML=G.units.filter(u=>u.side==='player').map(u=>
-  `<div class="card ${G.sel===u?'sel':''} ${u.acted&&u.moved?'done':''}" data-uid="${u.uid}">
+ $('squad').innerHTML=G.units.filter(u=>u.side==='player').map(u=>{
+  const seg=10,on=Math.round(Math.max(0,u.hp/u.maxhp)*seg);
+  return `<div class="card ${G.sel===u?'sel':''} ${u.acted&&u.moved?'done':''}" data-uid="${u.uid}" style="--acc:${u.color}">
    <div class="face">${portrait(u)}</div>
    <div style="flex:1"><div class="nm">${u.name} ${u.hp<=0?'✕':u.acted?'✓':''}</div>
-   <div class="hp">HP ${u.hp}/${u.maxhp} · MOV ${u.move} · RNG ${u.range}</div>
-   <div class="bar"><i style="width:${Math.max(0,u.hp/u.maxhp*100)}%"></i></div></div></div>`).join('');
+   <div class="role">${u.role}</div>
+   <div class="hp">HP <b>${u.hp}</b>/${u.maxhp} · MOV ${u.move}</div>
+   <div class="bar">${Array.from({length:seg},(_,i)=>`<i class="${i<on?(u.hp/u.maxhp>0.35?'on':'low'):''}"></i>`).join('')}</div></div></div>`;}).join('');
  document.querySelectorAll('.card').forEach(el=>el.onclick=()=>{
    const u=G.units.find(x=>x.uid==el.dataset.uid);if(u&&u.hp>0){G.sel=u;G.mode='move';sfx.select();refresh();}});
- $('intentRows').innerHTML=G.units.filter(u=>u.side==='enemy'&&u.hp>0).map(e=>
-  `<div class="irow"><b>${e.name}</b> ${e.hp}HP — ${e.intent?e.intent.text:''}${e.intent&&e.intent.dmg?' · <b>'+e.intent.dmg+' dmg</b>':''}</div>`).join('')||'<div class="irow">No hostiles.</div>';
+ $('intentRows').innerHTML=G.units.filter(u=>u.side==='enemy'&&u.hp>0).map((e,i)=>
+  `<div class="irow"><span class="ord">${i+1}</span><b>${e.name}</b> ${e.hp}HP<br>${e.intent?e.intent.text.replace('Guards COMMANDER, shoots','Guards CMD >'):''}${e.intent&&e.intent.dmg?' · <span class="dmg">'+e.intent.dmg+' DMG</span>':''}</div>`).join('')||'<div class="irow">No hostiles.</div>';
  $('log').innerHTML=G.log.map(s=>'▸ '+s).join('<br>');
  buildActions();
  if(G.over)showOver();
@@ -52,7 +60,7 @@ export function refresh(){
 function btn(label,mode,dis=false,cls=''){return `<button data-mode="${mode}" class="${G.mode===mode?'on':''} ${cls}" ${dis?'disabled':''}>${label}</button>`;}
 function buildActions(){
  const u=G.sel,dis=G.phase!=='player'||!u||u.hp<=0;
- let h=`<div id="res"><div class="r">⚡ ENERGY <span>${G.energy}</span></div><div class="r">◈ ECHO <span>${G.charge}</span></div></div>`;
+ let h=`<div id="res"><div class="r">⚡ ENERGY <span>${G.energy}</span></div><div class="r echo">◈ ECHO <span>${G.charge}</span></div></div>`;
  h+=btn('MOVE','move',dis||u.moved)+btn('ATTACK','attack',dis||u.acted);
  if(u)for(const a of u.abilities)h+=btn(a.name,a.id,dis||u.acted);
  h+=btn('◈ TEMPORAL ECHO','echo',dis||u.acted||G.charge<=0);
@@ -200,12 +208,20 @@ function updatePreview(){
  if(pv.querySelector('[data-hj]'))return;
  const target=unitAt(G.hover.x,G.hover.y),u=G.sel;
  if(target&&target.side==='enemy'&&(G.mode==='attack'||G.mode==='precision'||G.mode==='pierce')){
-   const pvD=previewDamage(u,target,G.mode==='precision'?6:0,G.mode==='precision');
+   const bonus=G.mode==='precision'?6:0,pvD=previewDamage(u,target,bonus,G.mode==='precision');
    pv.style.display='block';
-   pv.innerHTML=`<div class="hd" style="font-size:18px;color:#ffe28a">${u.name} → ${target.name}</div>
-   <div class="dmg">${pvD.dmg} DMG</div>
-   <div class="ln">Target HP ${target.hp} → ${Math.max(0,target.hp-pvD.dmg)}${target.hp-pvD.dmg<=0?' · <b>KILL</b>':''}<br>
-   ${pvD.notes.join(' · ')||'Clean shot, no modifiers'}<br>Range ${dist(u,target)}/${u.range} · ${los(u,target)?'line of sight clear':'NO LINE OF SIGHT'}</div>`;
+   const rows=[`<div><span>Weapon damage</span><b>${u.dmg}</b></div>`];
+   if(bonus)rows.push(`<div><span>Precision shot</span><b class="pos">+${bonus}</b></div>`);
+   for(const n of pvD.notes){const m=n.match(/^(.*?)\s*([+-]\d+)$/);
+     rows.push(m?`<div><span>${m[1]}</span><b class="${m[2][0]==='-'?'neg':'pos'}">${m[2]}</b></div>`
+       :`<div><span>${n}</span><b>½</b></div>`);}
+   if(!pvD.notes.length&&!bonus)rows.push('<div><span>Modifiers</span><b>none</b></div>');
+   rows.push(`<div><span>Total</span><b>${pvD.dmg}</b></div>`);
+   pv.innerHTML=`<div class="hd">${u.name} → ${target.name}</div>
+   <div class="dmg">${pvD.dmg} <small>DMG</small></div>
+   <div class="ln">Target HP ${target.hp} → ${Math.max(0,target.hp-pvD.dmg)}${target.hp-pvD.dmg<=0?' · <span class="kill">KILL</span>':''}
+   · Range ${dist(u,target)}/${u.range} · ${los(u,target)?'LOS clear':'NO LINE OF SIGHT'}</div>
+   <div class="math">${rows.join('')}</div>`;
  } else if(target&&target.side==='enemy'&&G.mode==='hijack'){
    pv.style.display='block';
    pv.innerHTML=`<div class="hd" style="font-size:18px;color:#7ee7ff">HIJACK ${target.name}</div>
@@ -232,9 +248,9 @@ function stage(name){
    log('SIGNAL HIJACK: COMMANDER redirected against its own network.');banner('SIGNAL HIJACKED','TARGET REDIRECTED');}
  if(name==='c'){startMission(1);const sc=G.units[1];sc.x=3;sc.y=5;G.sel=sc;G.mode='echo';
    G.lastPath[sc.uid]=[{x:3,y:8},{x:3,y:7},{x:3,y:6},{x:3,y:5}];
-   G.echoes.push({x:5,y:4,turns:2,of:'SCOUT'});computeIntents();
+   G.echoes.push({x:6,y:5,turns:2,of:'SCOUT'});computeIntents();
    log('TEMPORAL ECHO baiting the Striker line.');banner('TEMPORAL ECHO','DECOY DEPLOYED');}
- if(name==='d'){startMission(3);G.bossPhase=2;const core=G.units.find(x=>x.kind==='core');core.hp=52;
+ if(name==='d'){startMission(3);G.bossPhase=2;const core=G.units.find(x=>x.kind==='core');core.hp=52;core.y=2;
    G.sel=G.units[2];G.mode='hijack';computeIntents();
    log('FRACTURE PROTOCOL — hijack the guards, echo the pulse, strike the core.');
    banner('NEXUS CORE','PHASE 2 · FRACTURE PROTOCOL');}
