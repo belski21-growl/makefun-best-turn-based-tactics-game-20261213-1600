@@ -11,8 +11,8 @@ function smoke(group,x,y,z,scale=1,dark=0x2e2418){
   puff.name='smokePuff';puff.castShadow=false;puff.userData.phase=i*0.9+x;group.add(puff);}
 }
 function fire(group,x,y,z,s=1){
- const outer=mesh(new THREE.ConeGeometry(0.55*s,1.45*s,14),
-  new THREE.MeshBasicMaterial({color:0xff7a2e,transparent:true,opacity:0.85,depthWrite:false}),x,y+0.55*s,z);
+ const outer=mesh(new THREE.ConeGeometry(0.34*s,0.95*s,14),
+  new THREE.MeshBasicMaterial({color:0xe85a1e,transparent:true,opacity:0.7,depthWrite:false}),x,y+0.55*s,z);
  outer.name='fireGlow';outer.castShadow=false;group.add(outer);
  const inner=mesh(new THREE.ConeGeometry(0.22*s,0.75*s,12),
   new THREE.MeshBasicMaterial({color:0xffd166,transparent:true,opacity:0.92,depthWrite:false}),x,y+0.32*s,z);

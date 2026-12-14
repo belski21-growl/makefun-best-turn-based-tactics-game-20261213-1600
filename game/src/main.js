@@ -253,14 +253,14 @@ const shot=new URLSearchParams(location.search).get('shot');
 function stage(name){
  $('menu').style.display='none';
  if(name==='a'){startMission(0);
-   const pos=[[4,5],[0,7],[8,7],[2,8]];G.units.filter(x=>x.side==='player')
+   const pos=[[4,5],[1,6],[7,6],[3,8]];G.units.filter(x=>x.side==='player')
     .forEach((x,i)=>{x.x=pos[i][0];x.y=pos[i][1];});
-   const epos=[[1,3],[7,3],[5,2],[8,0],[2,1]];
+   const epos=[[1,2],[7,2],[4,2],[7,0],[1,0]];
    G.units.filter(x=>x.side==='enemy').forEach((x,i)=>{if(epos[i]){x.x=epos[i][0];x.y=epos[i][1];}});
    const u=G.units[3];G.sel=u;G.mode='attack';
-   G.hover={x:2,y:1};computeIntents();log('Marksman lines up the COMMANDER — preview is exact.');}
- if(name==='b'){startMission(0);const pos=[[4,5],[0,7],[8,7],[2,8]];G.units.filter(x=>x.side==='player').forEach((x,i)=>{x.x=pos[i][0];x.y=pos[i][1];});
-   const epos=[[1,3],[7,3],[5,2],[8,0],[2,1]];G.units.filter(x=>x.side==='enemy').forEach((x,i)=>{if(epos[i]){x.x=epos[i][0];x.y=epos[i][1];}});
+   G.hover={x:1,y:0};computeIntents();log('Marksman lines up the COMMANDER — preview is exact.');}
+ if(name==='b'){startMission(0);const pos=[[4,5],[1,6],[7,6],[3,8]];G.units.filter(x=>x.side==='player').forEach((x,i)=>{x.x=pos[i][0];x.y=pos[i][1];});
+   const epos=[[1,2],[7,2],[4,2],[7,0],[1,0]];G.units.filter(x=>x.side==='enemy').forEach((x,i)=>{if(epos[i]){x.x=epos[i][0];x.y=epos[i][1];}});
    const eng=G.units[2];G.sel=eng;G.mode='hijack';
    const cmd=G.units.find(x=>x.kind==='commander');cmd.redirect=1;computeIntents();
    log('SIGNAL HIJACK: COMMANDER redirected against its own network.');banner('SIGNAL HIJACKED','TARGET REDIRECTED');}
@@ -268,7 +268,7 @@ function stage(name){
    G.lastPath[sc.uid]=[{x:3,y:8},{x:3,y:7},{x:3,y:6},{x:3,y:5}];
    G.echoes.push({x:5,y:6,turns:2,of:'SCOUT'});computeIntents();
    log('TEMPORAL ECHO baiting the Striker line.');banner('TEMPORAL ECHO','DECOY DEPLOYED');}
- if(name==='d'){startMission(3);const pos=[[4,6],[0,7],[8,7],[2,8]];G.units.filter(x=>x.side==='player').forEach((x,i)=>{x.x=pos[i][0];x.y=pos[i][1];});
+ if(name==='d'){startMission(3);const pos=[[4,6],[1,6],[7,6],[3,8]];G.units.filter(x=>x.side==='player').forEach((x,i)=>{x.x=pos[i][0];x.y=pos[i][1];});
    G.bossPhase=2;const core=G.units.find(x=>x.kind==='core');core.hp=52;core.x=4;core.y=0;
    const cmd2=G.units.find(x=>x.kind==='commander');if(cmd2){cmd2.x=7;cmd2.y=2;}
    G.sel=G.units[2];G.mode='hijack';computeIntents();

@@ -35,7 +35,7 @@ export const MISSIONS = [
         '.........',
         '.........'],
   squad:[[4,6],[1,7],[7,7],[4,8]],
-  foes:[['striker',2,2],['striker',6,2],['sentinel',4,3],['artillery',7,1],['commander',4,1]]},
+  foes:[['striker',0,2],['striker',8,2],['sentinel',4,3],['artillery',8,0],['commander',0,0]]},
  {name:'MISSION 02 · IRON VEIL FACILITY',short:'IRON VEIL FACILITY',theme:'iron',
   objective:'Disable the defense network: capture the relay or eliminate all hostiles. Temporal Echo online.',
   intro:'Iron Veil — echo unlocked. Bait them, then break the network.',

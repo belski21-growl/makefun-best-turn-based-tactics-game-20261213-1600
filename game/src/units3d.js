@@ -42,10 +42,10 @@ function humanoid(u){
  const g=new THREE.Group();
  const acc=new THREE.Color(u.color),visor=u.kind==='scout'?0x52ffb8:0x7ee7ff;
  const FABRIC={vanguard:0x3d4a3a,scout:0x1e4a4e,engineer:0x4a3a2a,marksman:0x3a4030}[u.kind];
- const armor=M(0x8fa8bc,0.32,0.85),armor2=M(acc.clone().multiplyScalar(0.72),0.36,0.8),
+ const armor=M(0xe9f2f9,0.3,0.85),armor2=M(acc.clone(),0.34,0.8),
   dark=M(FABRIC,0.88,0.12),joint=M(0x141c26,0.62,0.55),accM=M(acc.clone().lerp(new THREE.Color(0x223344),0.18),0.38,0.8),
-  ceramic=M(0x5d7184,0.45,0.7),visorM=glow(visor,3.4),trim=glow(0xffb347,1.5);
- const bulk=u.kind==='vanguard'?1.28:u.kind==='scout'?0.84:1;
+  ceramic=M(0xa9bfd2,0.42,0.7),visorM=glow(visor,3.4),trim=glow(0xffb347,1.5);
+ const bulk=u.kind==='vanguard'?1.34:u.kind==='scout'?0.88:u.kind==='marksman'?0.94:1.05;
  // dynamic pose per specialist: hip height, torso lean, joint chains
  const POSE={
   vanguard:{hip:0.74,lean:0.07,legs:[[[-0.2,0.74,0],[-0.3,0.42,0.16],[-0.32,0.08,0.02]],
@@ -91,8 +91,8 @@ function humanoid(u){
  U.add(plate(trim,0.3*bulk,0.035,0.03,0,1.38,0.2));
  for(let i=0;i<3;i++)U.add(plate(dark,0.3*bulk,0.03,0.04,0,1.06+i*0.13,-0.21)); // back vents
  POSE.arms.forEach((arm,i)=>{const s=i?1:-1; // pauldrons, posed arms, gauntlets
-  U.add(plate(armor,0.34*bulk,0.13,0.42,s*0.4*bulk,1.5,0,0,0,s*-0.22));
-  U.add(plate(accM,0.3*bulk,0.11,0.38,s*0.44*bulk,1.4,0,0,0,s*-0.3));
+  U.add(plate(armor,0.42*bulk,0.16,0.5,s*0.42*bulk,1.52,0,0,0,s*-0.22));
+  U.add(plate(accM,0.38*bulk,0.14,0.46,s*0.46*bulk,1.4,0,0,0,s*-0.3));
   U.add(plate(ceramic,0.26*bulk,0.1,0.34,s*0.47*bulk,1.3,0,0,0,s*-0.38));
   U.add(plate(trim,0.22*bulk,0.04,0.26,s*0.4*bulk,1.34,0));
   U.add(plate(dark,0.05,0.16,0.2,s*0.52*bulk,1.42,0));               // pauldron decal
@@ -101,7 +101,7 @@ function humanoid(u){
   U.add(plate(accM,0.15,0.16,0.18,...arm[2]));                        // gauntlet
  });
  // helmet: dome, brow, face plate, visor, jaw, crest, side pods
- const helm=mesh(cyl(0.15,0.21,0.34,10),armor,0,1.68,0);helm.scale.z=1.12;U.add(helm);U.add(plate(ceramic,0.3,0.07,0.34,0,1.86,0));
+ const helm=mesh(cyl(0.15,0.21,0.34,10),armor2,0,1.68,0);helm.scale.z=1.12;U.add(helm);U.add(plate(ceramic,0.3,0.07,0.34,0,1.86,0));
  U.add(plate(dark,0.34,0.05,0.3,0,1.8,0.02)); // helmet brim plate
  U.add(plate(trim,0.3,0.025,0.03,0,1.6,0.22)); // visor lower light line
  U.add(plate(dark,0.3,0.09,0.1,0,1.74,0.13,-0.15));
@@ -184,8 +184,8 @@ function humanoid(u){
 }
 
 function striker(){
- const g=new THREE.Group(),body=M(0x2b3038,0.28,0.95),dark=M(0x10131a,0.45,0.9),
-  red=M(0xe83a2e,0.3,0.7,0.65);
+ const g=new THREE.Group(),body=M(0x161a20,0.28,0.95),dark=M(0x0a0d12,0.45,0.9),
+  red=M(0xff2e22,0.3,0.7,0.9);
  const torso=mesh(cyl(0.18,0.34,0.7,10),body,0,0.94,0);torso.rotation.x=0.38;g.add(torso);
  g.add(plate(red,0.4,0.3,0.1,0,1.06,0.2,0.38));
  g.add(mesh(sph(0.19),body,0,1.34,0.22));
@@ -221,7 +221,7 @@ function striker(){
 }
 function sentinel(){
  const g=new THREE.Group(),body=M(0x272b33,0.36,0.92),dark=M(0x171b22,0.55,0.8),
-  org=M(0xd63a30,0.35,0.65,0.55);
+  org=M(0xff3a26,0.35,0.65,0.85);
  g.add(mesh(cyl(0.46,0.56,0.24,10),dark,0,0.13,0));
  g.add(mesh(new THREE.TorusGeometry(0.52,0.04,10,36),org,0,0.26,0)).children;
  const base=mesh(new THREE.TorusGeometry(0.52,0.04,10,36),org,0,0.26,0);
@@ -257,7 +257,7 @@ function sentinel(){
 }
 function artillery(){
  const g=new THREE.Group(),body=M(0x211f2a,0.38,0.9),dark=M(0x131118,0.6,0.75),
-  pink=M(0x8e2a52,0.4,0.7,0.3);
+  pink=M(0xe02a6e,0.4,0.7,0.65);
  g.add(plate(body,0.84,0.26,0.98,0,0.16,0));
  for(const s of[-1,1]){g.add(plate(dark,0.22,0.34,1.04,s*0.4,0.18,0));
   for(let i=0;i<4;i++){const w=mesh(cyl(0.11,0.11,0.06,14),M(0x4a3444,0.5,0.8),s*0.52,0.13,-0.36+i*0.24);
@@ -290,7 +290,7 @@ function artillery(){
 }
 function commander(){
  const g=new THREE.Group(),body=M(0x1e1c2e,0.36,0.92),dark=M(0x12101e,0.55,0.8),
-  pur=M(0x7a34b8,0.38,0.7,0.4);
+  pur=M(0xa64dff,0.38,0.7,0.75);
  g.add(mesh(cyl(0.16,0.38,1.05,10),body,0,0.6,0));
  g.add(mesh(new THREE.TorusGeometry(0.34,0.035,10,32),pur,0,0.32,0)).children;
  const skirt=mesh(new THREE.TorusGeometry(0.34,0.035,10,32),pur,0,0.32,0);
