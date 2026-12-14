@@ -20,8 +20,8 @@ function plate(mat,w,h,d,x,y,z,rx=0,ry=0,rz=0){const o=mesh(box(w,h,d),mat,x,y,z
 function humanoid(u){
  const g=new THREE.Group();
  const acc=new THREE.Color(u.color),visor=u.kind==='scout'?0x52ffb8:0x7ee7ff;
- const armor=M(0x8fa9c2,0.34,0.88,0.05),armor2=M(0x5d7694,0.42,0.88),
-  dark=M(0x22344a,0.5,0.82),joint=M(0x121c28,0.8,0.5),accM=M(acc,0.35,0.7,0.4),
+ const armor=M(0xc4d9ec,0.3,0.65,0.05),armor2=M(acc.clone().lerp(new THREE.Color(0xffffff),0.35),0.32,0.6,0.18),
+  dark=M(0x3d5a78,0.45,0.7),joint=M(0x24384e,0.7,0.5),accM=M(acc,0.3,0.6,0.65),
   visorM=glow(visor,2.6),trim=glow(0x54e0ff,1.5);
  const bulk=u.kind==='vanguard'?1.28:u.kind==='scout'?0.84:1;
  for(const s of[-1,1]){ // legs: thigh armor, knee, shin plate, boot, toe
@@ -64,7 +64,7 @@ function humanoid(u){
   g.add(sh);g.add(plate(glow(0x54e0ff,1.8),0.72,0.09,0.1,-0.46,1.38,0.36,0,0.25));
   g.add(plate(glow(0x54e0ff,1.2),0.09,0.9,0.1,-0.46,0.82,0.38,0,0.25));
   g.add(mesh(sph(0.1),glow(0xdffaff,2.4),-0.46,0.88,0.44));
-  g.add(plate(dark,0.1,0.15,0.62,0.5,0.78,0.42));
+  g.add(plate(dark,0.14,0.2,0.9,0.52,0.82,0.5));
   g.add(plate(trim,0.05,0.05,0.3,0.5,0.84,0.62));
  }
  if(u.kind==='scout'){
@@ -72,7 +72,7 @@ function humanoid(u){
   g.add(mesh(sph(0.045),glow(0x52ffb8,2.8),0.24,2.26,-0.05));
   g.add(plate(dark,0.32,0.46,0.15,0,1.2,-0.26));
   g.add(plate(glow(0x52ffb8,1.6),0.2,0.06,0.04,0,1.34,-0.35));
-  const car=plate(dark,0.08,0.12,0.7,0.32,0.94,0.38,0.12);g.add(car);
+  const car=plate(dark,0.12,0.17,0.95,0.34,0.98,0.46,0.12);g.add(car);
   g.add(plate(glow(0x52ffb8,2),0.05,0.05,0.24,0.32,0.98,0.74));
  }
  if(u.kind==='engineer'){
@@ -83,10 +83,10 @@ function humanoid(u){
   ring.rotation.x=1.1;g.add(ring);
   const ring2=mesh(new THREE.TorusGeometry(0.12,0.02,10,28),glow(0xaef4ff,2),0.53,0.78,0.34);
   ring2.rotation.x=1.1;ring2.rotation.y=0.7;g.add(ring2);
-  g.add(plate(dark,0.08,0.11,0.56,-0.45,0.88,0.36));
+  g.add(plate(dark,0.12,0.16,0.8,-0.47,0.9,0.44));
  }
  if(u.kind==='marksman'){
-  g.add(plate(dark,0.08,0.11,1.18,0.36,1.1,0.48,-0.05));
+  g.add(plate(dark,0.13,0.18,1.55,0.38,1.12,0.58,-0.05));
   g.add(plate(accM,0.09,0.16,0.3,0.36,1.02,0.2));
   const scope=mesh(cyl(0.045,0.045,0.28),joint,0.36,1.23,0.46);scope.rotation.x=Math.PI/2;g.add(scope);
   g.add(mesh(sph(0.04),glow(0xffd166,2.8),0.36,1.23,0.62));
@@ -97,8 +97,8 @@ function humanoid(u){
 }
 
 function striker(){
- const g=new THREE.Group(),body=M(0x4c3038,0.44,0.88),dark=M(0x2a1c22,0.6,0.7),
-  red=M(0xff5a4e,0.35,0.65,0.5);
+ const g=new THREE.Group(),body=M(0x565e6e,0.38,0.85),dark=M(0x2e3440,0.55,0.75),
+  red=M(0xd63a30,0.35,0.65,0.45);
  const torso=mesh(cyl(0.18,0.34,0.7,10),body,0,0.94,0);torso.rotation.x=0.38;g.add(torso);
  g.add(plate(red,0.4,0.3,0.1,0,1.06,0.2,0.38));
  g.add(mesh(sph(0.19),body,0,1.34,0.22));
@@ -118,8 +118,8 @@ function striker(){
  return g;
 }
 function sentinel(){
- const g=new THREE.Group(),body=M(0x4e3a34,0.42,0.9),dark=M(0x2c201c,0.6,0.7),
-  org=M(0xff8a5c,0.35,0.65,0.45);
+ const g=new THREE.Group(),body=M(0x5c6068,0.38,0.9),dark=M(0x32363e,0.55,0.75),
+  org=M(0xe07a3d,0.35,0.65,0.4);
  g.add(mesh(cyl(0.46,0.56,0.24,10),dark,0,0.13,0));
  g.add(mesh(new THREE.TorusGeometry(0.52,0.04,10,36),org,0,0.26,0)).children;
  const base=mesh(new THREE.TorusGeometry(0.52,0.04,10,36),org,0,0.26,0);
@@ -141,15 +141,15 @@ function sentinel(){
  return g;
 }
 function artillery(){
- const g=new THREE.Group(),body=M(0x4a2e42,0.44,0.88),dark=M(0x241a26,0.65,0.65),
-  pink=M(0xb03060,0.4,0.7,0.35);
+ const g=new THREE.Group(),body=M(0x4e525e,0.4,0.88),dark=M(0x2a2e36,0.6,0.7),
+  pink=M(0x8e2a52,0.4,0.7,0.3);
  g.add(plate(body,0.84,0.26,0.98,0,0.16,0));
  for(const s of[-1,1]){g.add(plate(dark,0.22,0.34,1.04,s*0.4,0.18,0));
   for(let i=0;i<4;i++){const w=mesh(cyl(0.11,0.11,0.06,14),M(0x4a3444,0.5,0.8),s*0.52,0.13,-0.36+i*0.24);
    w.rotation.z=Math.PI/2;g.add(w);}}
  g.add(mesh(cyl(0.38,0.46,0.44,10),body,0,0.54,0));
  g.add(plate(pink,0.6,0.14,0.5,0,0.8,-0.08));
- for(const s of[-1,1]){const tube=mesh(cyl(0.1,0.125,1.05,14),pink,s*0.19,1.12,0.12);
+ for(const s of[-1,1]){const tube=mesh(cyl(0.11,0.14,1.2,14),dark,s*0.19,1.12,0.12);
   tube.rotation.x=-0.85;g.add(tube);
   const muzzle=mesh(cyl(0.13,0.13,0.16,14),dark,s*0.19,1.5,0.5);muzzle.rotation.x=-0.85;g.add(muzzle);
   g.add(mesh(sph(0.11),glow(0xff3d7e,2.4),s*0.19,1.56,0.55));}
@@ -160,8 +160,8 @@ function artillery(){
  return g;
 }
 function commander(){
- const g=new THREE.Group(),body=M(0x3d2c5c,0.42,0.9),dark=M(0x241a38,0.6,0.7),
-  pur=M(0x9a3dd6,0.38,0.7,0.45);
+ const g=new THREE.Group(),body=M(0x4a4e66,0.38,0.9),dark=M(0x2c2e42,0.55,0.75),
+  pur=M(0x7a34b8,0.38,0.7,0.4);
  g.add(mesh(cyl(0.16,0.38,1.05,10),body,0,0.6,0));
  g.add(mesh(new THREE.TorusGeometry(0.34,0.035,10,32),pur,0,0.32,0)).children;
  const skirt=mesh(new THREE.TorusGeometry(0.34,0.035,10,32),pur,0,0.32,0);
@@ -185,7 +185,7 @@ function commander(){
  return g;
 }
 function core(){
- const g=new THREE.Group(),body=M(0x38182f,0.38,0.9),dark=M(0x1c0e1a,0.55,0.8),
+ const g=new THREE.Group(),body=M(0x4a4258,0.38,0.9),dark=M(0x2a2436,0.55,0.8),
   pink=M(0xff2e63,0.32,0.65,0.6);
  g.add(mesh(cyl(0.6,0.82,0.38,10),dark,0,0.2,0));
  const base=mesh(new THREE.TorusGeometry(0.72,0.045,10,40),pink,0,0.42,0);
