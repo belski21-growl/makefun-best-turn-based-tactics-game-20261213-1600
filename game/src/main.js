@@ -253,9 +253,9 @@ const shot=new URLSearchParams(location.search).get('shot');
 function stage(name){
  $('menu').style.display='none';
  if(name==='a'){startMission(0);
-   const pos=[[0,7],[2,8],[6,8],[8,6]];G.units.filter(x=>x.side==='player')
+   const pos=[[4,5],[0,7],[8,7],[4,8]];G.units.filter(x=>x.side==='player')
     .forEach((x,i)=>{x.x=pos[i][0];x.y=pos[i][1];});
-   const epos=[[0,2],[8,2],[4,3],[8,0],[4,0]];
+   const epos=[[1,3],[7,3],[4,2],[8,0],[4,0]];
    G.units.filter(x=>x.side==='enemy').forEach((x,i)=>{if(epos[i]){x.x=epos[i][0];x.y=epos[i][1];}});
    const u=G.units[3];G.sel=u;G.mode='attack';
    G.hover={x:4,y:0};computeIntents();log('Marksman lines up the COMMANDER — preview is exact.');}

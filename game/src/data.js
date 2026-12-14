@@ -1,23 +1,23 @@
 // Static game data: specialists, enemy archetypes, missions, terrain.
 export const SQUAD = [
- {id:'vanguard',name:'VANGUARD',role:'Frontline Defender',hp:34,move:3,range:1,dmg:11,color:'#54c8ff',accent:'#dff6ff',
+ {id:'vanguard',name:'MARA · VANGUARD',role:'Frontline Defender',hp:34,move:3,range:1,dmg:11,color:'#54c8ff',accent:'#dff6ff',
   abilities:[{id:'shield',name:'SHIELD WALL',desc:'Adjacent allies take half damage until next turn'},
              {id:'knock',name:'KNOCKBACK',desc:'Push adjacent enemy 2 tiles, 6 damage'}]},
- {id:'scout',name:'SCOUT',role:'Recon / Mobility',hp:22,move:5,range:4,dmg:7,color:'#52ffb8',accent:'#eafff4',
+ {id:'scout',name:'JUNO · SCOUT',role:'Recon / Mobility',hp:22,move:5,range:4,dmg:7,color:'#52ffb8',accent:'#eafff4',
   abilities:[{id:'probe',name:'SIGNAL PROBE',desc:'Mark an enemy: +4 damage taken, network revealed'},
              {id:'ghost',name:'GHOST STEP',desc:'Teleport up to 4 tiles'}]},
- {id:'engineer',name:'ENGINEER',role:'Network Manipulation',hp:24,move:4,range:4,dmg:6,color:'#37e0ff',accent:'#e8fbff',
+ {id:'engineer',name:'ILYA · ENGINEER',role:'Network Manipulation',hp:24,move:4,range:4,dmg:6,color:'#37e0ff',accent:'#e8fbff',
   abilities:[{id:'hijack',name:'SIGNAL HIJACK',desc:'Redirect, jam or overload a networked enemy (2 energy)'},
              {id:'overload',name:'OVERLOAD',desc:'Blast a relay or enemy and everything linked to it'}]},
- {id:'marksman',name:'MARKSMAN',role:'Precision Damage',hp:20,move:3,range:7,dmg:10,color:'#ffd166',accent:'#fff6df',
+ {id:'marksman',name:'CLINT · MARKSMAN',role:'Precision Damage',hp:20,move:3,range:7,dmg:10,color:'#ffd166',accent:'#fff6df',
   abilities:[{id:'precision',name:'PRECISION SHOT',desc:'+6 damage, ignores cover'},
              {id:'pierce',name:'PIERCING ROUND',desc:'Shot continues through the target to the tile behind'}]},
 ];
 export const FOES = {
- striker:{name:'STRIKER',hp:20,move:4,range:1,dmg:9,color:'#ff5a4e'},
- sentinel:{name:'SENTINEL',hp:30,move:2,range:3,dmg:7,color:'#ff8a5c'},
- artillery:{name:'ARTILLERY',hp:18,move:2,range:6,dmg:11,color:'#ff3d7e'},
- commander:{name:'COMMANDER',hp:28,move:3,range:4,dmg:8,color:'#c44dff'},
+ striker:{name:'VEX-9 · STRIKER',hp:20,move:4,range:1,dmg:9,color:'#ff5a4e'},
+ sentinel:{name:'GORGON · SENTINEL',hp:30,move:2,range:3,dmg:7,color:'#ff8a5c'},
+ artillery:{name:'HOWLER · ARTILLERY',hp:18,move:2,range:6,dmg:11,color:'#ff3d7e'},
+ commander:{name:'MALACH · COMMANDER',hp:28,move:3,range:4,dmg:8,color:'#c44dff'},
  core:{name:'NEXUS CORE',hp:90,move:0,range:5,dmg:12,color:'#ff2e63'},
 };
 // terrain chars: . open, l light cover, H heavy cover, ^ elevation, # blocker, X explosive, R relay
@@ -34,7 +34,7 @@ export const MISSIONS = [
         '..H...H..',
         '.........',
         '.........'],
-  squad:[[1,7],[3,8],[5,8],[7,7]],
+  squad:[[4,6],[1,7],[7,7],[4,8]],
   foes:[['striker',2,2],['striker',6,2],['sentinel',4,3],['artillery',7,1],['commander',4,1]]},
  {name:'MISSION 02 · IRON VEIL FACILITY',short:'IRON VEIL FACILITY',theme:'iron',
   objective:'Disable the defense network: capture the relay or eliminate all hostiles. Temporal Echo online.',
@@ -48,7 +48,7 @@ export const MISSIONS = [
         '...H.H...',
         '.^.....^.',
         '.........'],
-  squad:[[1,7],[3,8],[5,8],[7,7]],
+  squad:[[4,6],[1,7],[7,7],[4,8]],
   foes:[['striker',1,2],['striker',7,2],['sentinel',3,3],['sentinel',5,3],['artillery',4,0],['commander',4,2]]},
  {name:'MISSION 03 · THE FRACTURED CITY',short:'THE FRACTURED CITY',theme:'city',
   objective:'Destroy the city command network. All three systems, one opening.',
@@ -62,7 +62,7 @@ export const MISSIONS = [
         '..l...l..',
         '.#..H..#.',
         '.........'],
-  squad:[[1,7],[3,8],[5,8],[7,7]],
+  squad:[[4,6],[1,7],[7,7],[4,8]],
   foes:[['striker',0,3],['striker',8,3],['sentinel',3,2],['sentinel',5,2],['artillery',1,0],['artillery',7,0],['commander',4,1]]},
  {name:'FINAL · NEXUS CORE',short:'NEXUS CORE / ZERO SIGNAL',theme:'core',
   objective:'Break the CORE. Phase 1 hijack its guards, phase 2 survive the Fracture, phase 3 strike the exposed core.',
@@ -76,7 +76,7 @@ export const MISSIONS = [
         '...l.l...',
         '.........',
         '.........'],
-  squad:[[1,7],[3,8],[5,8],[7,7]],
+  squad:[[4,6],[1,7],[7,7],[4,8]],
   foes:[['core',4,0],['sentinel',3,2],['sentinel',5,2],['striker',1,3],['striker',7,3],['commander',4,3]]},
 ];
 export const UPGRADES = [

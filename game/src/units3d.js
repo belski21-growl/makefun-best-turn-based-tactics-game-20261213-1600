@@ -41,8 +41,8 @@ function gun(dark,accM,trim,len=1.05){
 function humanoid(u){
  const g=new THREE.Group();
  const acc=new THREE.Color(u.color),visor=u.kind==='scout'?0x52ffb8:0x7ee7ff;
- const armor=M(0xcbb98f,0.5,0.35,0.08),armor2=M(acc.clone().lerp(new THREE.Color(0xffffff),0.45),0.42,0.45,0.22),
-  dark=M(0x554a36,0.6,0.45),joint=M(0x3a3224,0.65,0.4),accM=M(acc.clone().lerp(new THREE.Color(0xffb347),0.4),0.45,0.55,0.25),
+ const armor=M(0xeaf6ff,0.32,0.55,0.28),armor2=M(acc,0.35,0.5,0.55),
+  dark=M(0x1d2b3d,0.5,0.6),joint=M(0x101c2a,0.6,0.5),accM=M(acc.clone().lerp(new THREE.Color(0xffffff),0.25),0.4,0.55,0.5),
   visorM=glow(visor,3.2),trim=glow(0xffb347,1.5);
  const bulk=u.kind==='vanguard'?1.28:u.kind==='scout'?0.84:1;
  // dynamic pose per specialist: hip height, torso lean, joint chains
@@ -110,7 +110,7 @@ function humanoid(u){
   pod.rotation.z=Math.PI/2;U.add(pod);}
  U.add(mesh(cyl(0.1,0.12,0.13),joint,0,1.44,0));
  if(u.kind==='vanguard'){
-  const sh=plate(M(0x5c5638,0.55,0.55,0.15),0.68,1.05,0.08,-0.46,0.82,0.36,0,0.25);
+  const sh=plate(M(0x2e7fc2,0.4,0.6,0.35),0.68,1.05,0.08,-0.46,0.82,0.36,0,0.25);
   U.add(sh);U.add(plate(glow(0xffb347,1.4),0.72,0.09,0.1,-0.46,1.38,0.36,0,0.25));
   U.add(plate(glow(0xffb347,1),0.09,0.9,0.1,-0.46,0.82,0.38,0,0.25));
   U.add(mesh(sph(0.1),glow(0xffe3b3,2),-0.46,0.88,0.44));

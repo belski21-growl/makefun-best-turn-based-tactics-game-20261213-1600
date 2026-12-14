@@ -6,7 +6,7 @@ import {facade,asphalt,concrete,tileTop,hazard,signage,rubble,seeded as texSeed}
 import {addWarzone,addBoardWar,addPlaza} from './warzone.js';
 
 const THEMES={
- ash:{sky:0x2a1a10,fog:0x4a3220,tile:'#7a6244',tile2:'#4e3e2a',prop:0x5c4a34,sun:0xffa85c,amb:0xd8b490,glow:0xffb347,ground:'#4a3826',facade:'#54402a'},
+ ash:{sky:0x2a1a10,fog:0x4a3220,tile:'#9a7c52',tile2:'#5e4a30',prop:0x5c4a34,sun:0xffa85c,amb:0xd8b490,glow:0xffb347,ground:'#4a3826',facade:'#54402a'},
  iron:{sky:0x1c1a16,fog:0x3a3428,tile:'#4e4a3e',tile2:'#423e32',prop:0x4e4a3e,sun:0xffd9a0,amb:0xc9b498,glow:0xffb347,ground:'#3e382c',facade:'#463e30'},
  city:{sky:0x241610,fog:0x45301e,tile:'#57452e',tile2:'#4a3a26',prop:0x57452e,sun:0xff9a4d,amb:0xd8a878,glow:0xff8a3d,ground:'#44331f',facade:'#503c26'},
  core:{sky:0x200d0a,fog:0x3e2016,tile:'#503628',tile2:'#442c20',prop:0x503628,sun:0xff7a4d,amb:0xc98a6a,glow:0xff5a3d,ground:'#3e2a1c',facade:'#4a3222'}};
@@ -17,13 +17,13 @@ const ray=new THREE.Raycaster();
 const V=(x,y,z=0)=>new THREE.Vector3(x-4,z,y-4);
 const COND='"Noto Sans Display Condensed","Arial Narrow",sans-serif';
 const MONO='"DejaVu Sans Mono",Consolas,monospace';
-const CAM=new THREE.Vector3(16.6,15.9,16.6),LOOK=new THREE.Vector3(0,0,-0.2);
+const CAM=new THREE.Vector3(15.0,14.6,15.0),LOOK=new THREE.Vector3(0,0,-0.2);
 
 function init(){
  const wrap=document.getElementById('wrap');
  renderer=new THREE.WebGLRenderer({antialias:true});
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
- renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;
+ renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;
  renderer.domElement.id='gl';
  wrap.insertBefore(renderer.domElement,wrap.firstChild);
  labelCv=document.createElement('canvas');labelCv.id='labels';
@@ -381,7 +381,7 @@ function syncUnits(dt){
  for(const u of G.units){
   if(u.hp<=0)continue;alive.add(u.uid);
   let o=unitObjs.get(u.uid);
-  if(!o){o=buildUnit(u);if(u.side==='player')o.scale.set(0.74,0.96,0.74);else o.scale.setScalar(u.kind==='core'?1.55:1.32);o.position.copy(V(u.x,u.y,0.11));
+  if(!o){o=buildUnit(u);if(u.side==='player')o.scale.set(0.88,1.12,0.88);else o.scale.setScalar(u.kind==='core'?1.7:1.48);o.position.copy(V(u.x,u.y,0.11));
    o.rotation.y=u.side==='player'?0.62:0.88;unitObjs.set(u.uid,o);dynGroup.add(o);}
   o.position.lerp(V(u.x,u.y,0.11),Math.min(1,dt*7));
   o.position.y=0.11+(u.kind==='core'?Math.sin(G.time*1.6)*0.07:Math.sin(G.time*2.2+u.anim)*0.018);
