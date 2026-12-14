@@ -165,7 +165,7 @@ export function addBreach(group,th,rnd,mission){
  // hologram control panels hovering at lane edges (objective read)
  for(const[hx,hz,ry]of[[-6.4,-4.6,0.7],[6.4,-4.6,-0.7],[-6.4,4.4,2.2],[6.4,4.4,-2.2]]){
   const panel=new THREE.Mesh(new THREE.PlaneGeometry(1.9,1.25),
-   new THREE.MeshBasicMaterial({color:0x37e0ff,transparent:true,opacity:0.4,
+   new THREE.MeshBasicMaterial({color:0x37e0ff,transparent:true,opacity:0.16,
     side:THREE.DoubleSide,depthWrite:false}));
   panel.position.set(hx,2.1,hz);panel.rotation.y=ry;panel.name='holoPanel';
   panel.userData.phase=hx+hz;panel.castShadow=false;group.add(panel);
@@ -198,13 +198,13 @@ export function addBreach(group,th,rnd,mission){
    new THREE.MeshBasicMaterial({color:0xff3dc8,transparent:true,opacity:0.75,depthWrite:false}));
   pulse.castShadow=false;group.add(pulse);}
  // floating corrupted fragments around the reactor and lanes
- for(let i=0;i<26;i++){const a=rnd()*Math.PI*2,d=2.2+rnd()*6.5;
+ for(let i=0;i<7;i++){const a=rnd()*Math.PI*2,d=2.2+rnd()*6.5;
   const frag=mesh(new THREE.OctahedronGeometry(0.09+rnd()*0.17),
    i%3?cyan:mag,bx+Math.cos(a)*d,1.2+rnd()*5.4,bz+Math.sin(a)*d*0.55);
   frag.name='breachFrag';frag.userData={y0:frag.position.y,phase:rnd()*6};
   frag.castShadow=false;group.add(frag);}
  // digital particle field: cyan data motes + magenta anomaly sparks
- for(const[col,n,sz]of[[0x7ee7ff,340,0.06],[0xff3dc8,130,0.075]]){
+ for(const[col,n,sz]of[[0x7ee7ff,70,0.06],[0xff3dc8,26,0.075]]){
   const geo=new THREE.BufferGeometry(),pts=[];
   for(let i=0;i<n;i++){const a=rnd()*Math.PI*2,d=1.5+rnd()*10;
    pts.push(bx+Math.cos(a)*d,rnd()*6.5,bz+Math.sin(a)*d*0.7+3);}

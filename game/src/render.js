@@ -3,7 +3,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import {G,reachable,networkLinks} from './engine.js';
 import {buildUnit,ghostOf,M,glow,mesh,box,cyl,sph} from './units3d.js';
 import {facade,asphalt,concrete,tileTop,hazard,signage,rubble,seeded as texSeed} from './textures.js';
-import {addWarzone,addBoardWar,addPlaza,addBreach} from './warzone.js';
+import {addBreach} from './warzone.js';
 import {drawLabels} from './labels.js';
 
 const THEMES={
@@ -18,13 +18,13 @@ const ray=new THREE.Raycaster();
 const V=(x,y,z=0)=>new THREE.Vector3(x-4,z,y-4);
 const COND='"Noto Sans Display Condensed","Arial Narrow",sans-serif';
 const MONO='"DejaVu Sans Mono",Consolas,monospace';
-const CAM=new THREE.Vector3(13.9,13.0,13.9),LOOK=new THREE.Vector3(0,0,0.1);
+const CAM=new THREE.Vector3(12.4,11.6,12.4),LOOK=new THREE.Vector3(0,0,0.1);
 
 function init(){
  const wrap=document.getElementById('wrap');
  renderer=new THREE.WebGLRenderer({antialias:true});
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
- renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.58;
+ renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;
  renderer.domElement.id='gl';
  wrap.insertBefore(renderer.domElement,wrap.firstChild);
  labelCv=document.createElement('canvas');labelCv.id='labels';
@@ -34,8 +34,8 @@ function init(){
  scene=new THREE.Scene();
  camera=new THREE.PerspectiveCamera(34,16/9,0.1,220);
  camera.position.copy(CAM);camera.lookAt(LOOK);
- scene.add(new THREE.HemisphereLight(0xd8f0ff,0x1a3048,1.55));
- const sun=new THREE.DirectionalLight(0xcfe8ff,4.3);sun.position.set(-15,7.5,-5);
+ scene.add(new THREE.HemisphereLight(0xbcd8ee,0x14202e,1.05));
+ const sun=new THREE.DirectionalLight(0xcfe8ff,3.1);sun.position.set(-15,7.5,-5);
  sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
  Object.assign(sun.shadow.camera,{left:-13,right:13,top:13,bottom:-13});
  sun.shadow.bias=-0.0004;scene.add(sun);scene.userData.sun=sun;
@@ -167,8 +167,8 @@ function buildEnv(th){
   const rebar=mesh(cyl(0.025,0.025,fs*0.9,6),M(0x1a2434,0.6,0.8),fx+0.3,0.1,fz);
   rebar.rotation.z=0.7;envGroup.add(rebar);}
  // BACKGROUND skyline, taller and further
- for(let i=0;i<24;i++){
-  const a=Math.PI*(1.04+i/24*0.92)+rnd()*0.03,d=21+rnd()*7;
+ for(let i=0;i<12;i++){
+  const a=Math.PI*(1.04+i/12*0.92)+rnd()*0.03,d=21+rnd()*7;
   building(Math.cos(a)*d,Math.sin(a)*d,2.4+rnd()*2.4,1.4+rnd()*1.8,2.6,th,rnd,rnd()>0.45);
  }
  // energy dome + beam over the district
@@ -199,18 +199,18 @@ function buildEnv(th){
    new THREE.MeshBasicMaterial({color:0xffd166,transparent:true,opacity:0.9,depthWrite:false}),bx,0.55,bz);
   core2.name='fireGlow';envGroup.add(core2);
 }
- for(let i=0;i<9;i++){const a=rnd()*Math.PI*2,d=3.2+rnd()*2.2; // rain puddles catching neon
+ for(let i=0;i<4;i++){const a=rnd()*Math.PI*2,d=3.2+rnd()*2.2; // rain puddles catching neon
   const pud=mesh(new THREE.CircleGeometry(0.5+rnd()*0.8,20),
    new THREE.MeshBasicMaterial({color:th.glow,transparent:true,opacity:0.13,depthWrite:false}),
    Math.cos(a)*d,-0.47,Math.sin(a)*d);pud.rotation.x=-Math.PI/2;pud.castShadow=false;envGroup.add(pud);}
  const embGeo=new THREE.BufferGeometry(),epts=[];
- for(let i=0;i<260;i++){const a=rnd()*Math.PI*2,d=2+rnd()*11;
+ for(let i=0;i<60;i++){const a=rnd()*Math.PI*2,d=2+rnd()*11;
   epts.push(Math.cos(a)*d,rnd()*3.4,Math.sin(a)*d);}
  embGeo.setAttribute('position',new THREE.Float32BufferAttribute(epts,3));
  const embers=new THREE.Points(embGeo,new THREE.PointsMaterial({color:0x7ee7ff,size:0.07,
   transparent:true,opacity:0.85,depthWrite:false}));
  embers.name='embers';envGroup.add(embers);
- for(let i=0;i<46;i++){ // rubble on plaza and sidewalk only, road stays clear
+ for(let i=0;i<14;i++){ // rubble on plaza and sidewalk only, road stays clear
   const a=rnd()*Math.PI*2,d=4.7+rnd()*1.1;
   const rock=mesh(box(0.16+rnd()*0.5,0.12+rnd()*0.34,0.16+rnd()*0.5),
    M(rnd()>0.5?0x4a5a72:0x333f52,0.95,0.12),Math.cos(a)*d,-0.42,Math.sin(a)*d);
@@ -228,13 +228,13 @@ function buildEnv(th){
   const mt=mesh(new THREE.ConeGeometry(4.2,5.5+i%3,6),M(0x2e2012,0.95,0.08),
    Math.cos(a)*30,1.8,Math.sin(a)*30);mt.castShadow=false;envGroup.add(mt);}
  const dustGeo=new THREE.BufferGeometry(),dpts=[];
- for(let i=0;i<520;i++){const a=rnd()*Math.PI*2,d=3+rnd()*15;
+ for(let i=0;i<120;i++){const a=rnd()*Math.PI*2,d=3+rnd()*15;
   dpts.push(Math.cos(a)*d,0.2+rnd()*4.6,Math.sin(a)*d);}
  dustGeo.setAttribute('position',new THREE.Float32BufferAttribute(dpts,3));
  const dust=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0x9fd4ff,size:0.055,
   transparent:true,opacity:0.55,depthWrite:false}));
  dust.name='dust';envGroup.add(dust);
- addWarzone(envGroup,th,rnd,G.mission);addBreach(envGroup,th,rnd,G.mission);
+ addBreach(envGroup,th,rnd,G.mission);
  const starGeo=new THREE.BufferGeometry(),pts=[];
  for(let i=0;i<420;i++){const a=rnd()*Math.PI*2,e=0.25+rnd()*1.1,r=60;
   pts.push(Math.cos(a)*r*Math.cos(e),Math.sin(e)*r*0.55,Math.sin(a)*r*Math.cos(e));}
@@ -251,47 +251,6 @@ function buildBoard(th){
  const wash=mesh(new THREE.PlaneGeometry(30,30),
   new THREE.MeshBasicMaterial({color:0x1d6a8a,transparent:true,opacity:0.12,depthWrite:false}),0,-0.075,0);
  wash.rotation.x=-Math.PI/2;wash.castShadow=false;boardGroup.add(wash); // warm scorched-earth tint
- for(const[sx,sz,sr]of[[-5.35,3.4,0.5],[5.35,2.2,-0.4],[-4.4,-5.35,0.2],[4.8,-5.3,0.9]]){
-  for(let r2=0;r2<3;r2++)for(let i2=0;i2<6;i2++){ // long sandbag lines framing the fight
-   const bag=mesh(new THREE.CapsuleGeometry(0.13,0.2,4,10),M(r2%2?0x5c6e86:0x6e5c3a,0.95,0.08),
-    sx+Math.cos(sr)*(i2-2.5)*0.27,0.02+r2*0.2,sz-Math.sin(sr)*(i2-2.5)*0.27);
-   bag.rotation.z=Math.PI/2;bag.rotation.y=sr;boardGroup.add(bag);}}
- addPlaza(boardGroup,G.mission);
- for(const[tz,tr]of[[-2.2,0.06],[2.6,-0.05],[-6.4,0.1]]){ // dug trench lines, Dawn of War style
-  const trench=mesh(box(11,0.05,0.85),M(0x0a101c,0.98,0.05),0,-0.045,tz);trench.rotation.y=tr;boardGroup.add(trench);
-  for(let i=0;i<16;i++){const bag=mesh(new THREE.CapsuleGeometry(0.15,0.24,4,10),
-    M(i%2?0x5c6e86:0x4e6076,0.95,0.08),-5.2+i*0.7,0.1,tz+0.62+Math.sin(i*2.1)*0.05);
-   bag.rotation.z=Math.PI/2;bag.rotation.y=tr+(i%3-1)*0.12;boardGroup.add(bag);}}
- // craters and scattered debris across the ground
- const drnd=seeded(G.mission*41+9);
- for(let i=0;i<14;i++){const cx=(drnd()-0.5)*15,cz=(drnd()-0.5)*15;
-  const crater=mesh(new THREE.CircleGeometry(0.4+drnd()*0.7,20),
-   new THREE.MeshBasicMaterial({color:0x04080f,transparent:true,opacity:0.55,depthWrite:false}),cx,-0.03,cz);
-  crater.rotation.x=-Math.PI/2;crater.castShadow=false;boardGroup.add(crater);
-  const rim2=mesh(new THREE.RingGeometry(0.4+drnd()*0.5,0.55+drnd()*0.6,20),
-   new THREE.MeshBasicMaterial({color:0xff9a3d,transparent:true,opacity:0.28,depthWrite:false}),cx,-0.025,cz);
-  rim2.rotation.x=-Math.PI/2;rim2.castShadow=false;boardGroup.add(rim2);}
- for(let i=0;i<60;i++){const a=drnd()*Math.PI*2,d=2+drnd()*8;
-  const rock=mesh(box(0.1+drnd()*0.34,0.08+drnd()*0.2,0.1+drnd()*0.34),
-   M(drnd()>0.5?0x4a5a72:0x333f52,0.95,0.12),Math.cos(a)*d,0.02,Math.sin(a)*d);
-  rock.rotation.y=drnd()*3;boardGroup.add(rock);}
- // burning crater foreground: explosion aftermath framing the fight
- for(const[fx2,fz2]of[[-10.6,10.4],[10.9,10.2]]){
-  const flame=mesh(new THREE.ConeGeometry(0.85,1.9,14),
-   new THREE.MeshBasicMaterial({color:0xff7a2e,transparent:true,opacity:0.72,depthWrite:false}),fx2,0.55,fz2);
-  flame.name='fireGlow';boardGroup.add(flame);
-  const fcore=mesh(new THREE.ConeGeometry(0.45,1.25,12),
-   new THREE.MeshBasicMaterial({color:0xffd166,transparent:true,opacity:0.9,depthWrite:false}),fx2,0.35,fz2);
-  fcore.name='fireGlow';boardGroup.add(fcore);}
- for(const[fx2,fz2,fs]of[[-8.4,-4.2,1.15],[9.2,6.2,0.8]]){
-  const flame=mesh(new THREE.ConeGeometry(0.9*fs,2.4*fs,16),
-   new THREE.MeshBasicMaterial({color:0xff7a2e,transparent:true,opacity:0.8,depthWrite:false}),fx2,0.8*fs,fz2);
-  flame.name='fireGlow';boardGroup.add(flame);
-  const fcore=mesh(new THREE.ConeGeometry(0.5*fs,1.6*fs,14),
-   new THREE.MeshBasicMaterial({color:0xffe9a0,transparent:true,opacity:0.95,depthWrite:false}),fx2,0.55*fs,fz2);
-  fcore.name='fireGlow';boardGroup.add(fcore);
-  const smoke=mesh(sph(0.9*fs,14),new THREE.MeshBasicMaterial({color:0x101826,transparent:true,opacity:0.5,depthWrite:false}),fx2,2.3*fs,fz2);
-  smoke.name='smokePuff';smoke.userData.phase=fx2;boardGroup.add(smoke);}
  // stairs and ramps up to the plaza edges: elevation reads as architecture
  for(const[rx,rz,ry]of[[0,5.55,0],[0,-5.55,Math.PI],[-5.55,0,Math.PI/2],[5.55,0,-Math.PI/2]]){
   for(let i=0;i<4;i++){const step=mesh(box(3.4-i*0.3,0.13,0.42),M(0x3a465c,0.85,0.3),
@@ -300,7 +259,7 @@ function buildBoard(th){
    rx+Math.sin(ry)*1.1+Math.cos(ry)*2.6,0.08,rz+Math.cos(ry)*1.1-Math.sin(ry)*2.6);
   ramp.rotation.y=ry;ramp.rotation.x=0.24;boardGroup.add(ramp);
  }
- addBoardWar(boardGroup,th,drnd,G.mission);
+ 
  const rnd=seeded(G.mission*31+5);
  for(const row of G.tiles)for(const t of row){
   const h=t.elev?0.4:0.02;
@@ -319,9 +278,8 @@ function buildBoard(th){
    t.x-4+(rnd()-0.5)*0.6,h-0.045,t.y-4+(rnd()-0.5)*0.6));
   const topY=h-0.06;
   if(t.cover){
-   const bh=t.cover===2?0.86:0.52,cz=t.y-4+0.31;
-   const hz=new THREE.MeshStandardMaterial({map:hazard(t.x*7+t.y*13,t.cover===2?'#e0a83d':'#5c6e86'),
-    roughness:0.6,metalness:0.55});
+   const bh=t.cover===2?0.62:0.4,cz=t.y-4+0.31;
+   const hz=M(t.cover===2?0x2c3a4a:0x36465a,0.55,0.7);
    const barrier=new THREE.Mesh(box(0.86,bh,0.24),[hz,hz,M(0x242e3e,0.75,0.4),hz,hz,hz]);
    barrier.position.set(t.x-4,topY+bh/2,cz);barrier.castShadow=true;barrier.receiveShadow=true;
    boardGroup.add(barrier);
@@ -382,7 +340,7 @@ function syncUnits(dt){
  for(const u of G.units){
   if(u.hp<=0)continue;alive.add(u.uid);
   let o=unitObjs.get(u.uid);
-  if(!o){o=buildUnit(u);if(u.side==='player')o.scale.set(1.04,1.26,1.04);else o.scale.setScalar(u.kind==='core'?1.72:1.48);o.position.copy(V(u.x,u.y,0.11));
+  if(!o){o=buildUnit(u);if(u.side==='player')o.scale.set(1.12,1.3,1.12);else o.scale.setScalar(u.kind==='core'?1.5:1.16);o.position.copy(V(u.x,u.y,0.11));
    o.rotation.y=u.side==='player'?0.62:0.88;unitObjs.set(u.uid,o);dynGroup.add(o);}
   o.position.lerp(V(u.x,u.y,0.11),Math.min(1,dt*7));
   o.position.y=0.11+(u.kind==='core'?Math.sin(G.time*1.6)*0.07:Math.sin(G.time*2.2+u.anim)*0.018);
@@ -433,10 +391,10 @@ function syncDyn(){
   const curve=new THREE.QuadraticBezierCurve3(a,mid,b);
   dynGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(18)),
    new THREE.LineBasicMaterial({color:link.mine?0x37e0ff:0xff5a4e,transparent:true,
-    opacity:link.mine?0.95:0.55})));
+    opacity:link.mine?0.5:0.22})));
   const tube=new THREE.Mesh(new THREE.TubeGeometry(curve,18,link.mine?0.028:0.016,6),
    new THREE.MeshBasicMaterial({color:link.mine?0x37e0ff:0xff5a4e,transparent:true,
-    opacity:link.mine?0.75:0.4,depthWrite:false}));
+    opacity:link.mine?0.35:0.15,depthWrite:false}));
   tube.castShadow=false;dynGroup.add(tube);
   for(const np of[a,b]){const node=mesh(sph(0.075,10),glow(link.mine?0xd8f7ff:0xff9a8a,2.2),np.x,np.y,np.z);
    node.castShadow=false;dynGroup.add(node);}
@@ -459,18 +417,11 @@ function syncDyn(){
  }
  for(const u of G.units)if(u.hp>0){
   dynGroup.add(flatRing(u.x,u.y,0.5,u.side==='player'?0x7ee7ff:0xff4a3d,0.85,0.16));
-  if(u.side==='enemy')for(let ti=0;ti<7;ti++){const ta=ti*Math.PI*2/7; // spiked red ring
-   const spike=mesh(new THREE.ConeGeometry(0.07,0.24,6),glow(0xff2e2e,1.7),
-    u.x-4+Math.cos(ta)*0.58,0.18,u.y-4+Math.sin(ta)*0.58);
-   spike.rotation.z=-Math.PI/2;spike.rotation.y=-ta;spike.castShadow=false;dynGroup.add(spike);}
-  const disc=new THREE.Mesh(new THREE.CircleGeometry(0.42,28),
-   new THREE.MeshBasicMaterial({color:u.side==='player'?0x7ee7ff:0xff4a3d,transparent:true,opacity:0.16,depthWrite:false}));
-  disc.rotation.x=-Math.PI/2;disc.position.set(u.x-4,0.155,u.y-4);dynGroup.add(disc);
  }
  G.units.filter(u=>u.side==='enemy'&&u.hp>0).forEach(e=>{
   if(!e.intent||!e.intent.target)return;
   const t=e.intent.target;
-  dynGroup.add(line3(V(e.x,e.y,1.15),V(t.x,t.y,0.35),0xff5a4e,0.75,true));
+  dynGroup.add(line3(V(e.x,e.y,1.15),V(t.x,t.y,0.35),0xff5a4e,0.32,true));
   dynGroup.add(flatRing(t.x,t.y,0.55,0xff5a4e,0.95));
   if(e.intent.area)for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){
    const x=t.x+dx,y=t.y+dy;if(x<0||y<0||x>8||y>8)continue;
