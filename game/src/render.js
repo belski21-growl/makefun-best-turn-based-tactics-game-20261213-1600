@@ -1,11 +1,9 @@
-// Three.js battlefield: wide isometric 3D warzone filling the frame,
-// streets and ruined buildings around the board, armored units,
-// telegraphed intent, hijack network, temporal ghosts. Mechanics: engine.js.
+// Three.js battlefield: isometric warzone, intent telegraph, hijack network, ghosts.
 import * as THREE from '../vendor/three.module.min.js';
 import {G,reachable,networkLinks} from './engine.js';
 import {buildUnit,ghostOf,M,glow,mesh,box,cyl,sph} from './units3d.js';
 import {facade,asphalt,concrete,tileTop,hazard,signage,rubble,seeded as texSeed} from './textures.js';
-import {addWarzone,addBoardWar} from './warzone.js';
+import {addWarzone,addBoardWar,addPlaza} from './warzone.js';
 
 const THEMES={
  ash:{sky:0x241832,fog:0x3a2a44,tile:'#3a4356',tile2:'#333d4e',prop:0x3c4656,sun:0xff8a3d,amb:0x7ea8d8,glow:0x54e0ff,ground:'#232936',facade:'#26303f'},
@@ -19,13 +17,13 @@ const ray=new THREE.Raycaster();
 const V=(x,y,z=0)=>new THREE.Vector3(x-4,z,y-4);
 const COND='"Noto Sans Display Condensed","Arial Narrow",sans-serif';
 const MONO='"DejaVu Sans Mono",Consolas,monospace';
-const CAM=new THREE.Vector3(11.4,13.8,11.4),LOOK=new THREE.Vector3(0,0,-0.5);
+const CAM=new THREE.Vector3(12.6,15.2,12.6),LOOK=new THREE.Vector3(0,0,-0.5);
 
 function init(){
  const wrap=document.getElementById('wrap');
  renderer=new THREE.WebGLRenderer({antialias:true});
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
- renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.06;
+ renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.2;
  renderer.domElement.id='gl';
  wrap.insertBefore(renderer.domElement,wrap.firstChild);
  labelCv=document.createElement('canvas');labelCv.id='labels';
@@ -35,8 +33,8 @@ function init(){
  scene=new THREE.Scene();
  camera=new THREE.PerspectiveCamera(36,16/9,0.1,220);
  camera.position.copy(CAM);camera.lookAt(LOOK);
- scene.add(new THREE.HemisphereLight(0x9fc4e8,0x3a2a20,0.72));
- const sun=new THREE.DirectionalLight(0xff9a4d,3.6);sun.position.set(-15,7.5,-5);
+ scene.add(new THREE.HemisphereLight(0xbfe0ff,0x4a3424,0.98));
+ const sun=new THREE.DirectionalLight(0xffa85c,4.3);sun.position.set(-15,7.5,-5);
  sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
  Object.assign(sun.shadow.camera,{left:-13,right:13,top:13,bottom:-13});
  sun.shadow.bias=-0.0004;scene.add(sun);scene.userData.sun=sun;
@@ -51,7 +49,7 @@ function building(x,z,w,h,d,th,rnd,ruined=false){
  const seed=Math.abs(Math.floor(x*131+z*57+h*17))+11;
  const f=facade(seed,th.facade);
  const mat=new THREE.MeshStandardMaterial({map:f.map,roughness:0.78,metalness:0.32,
-  emissive:0xffffff,emissiveMap:f.emissiveMap,emissiveIntensity:0.34});
+  emissive:0xffffff,emissiveMap:f.emissiveMap,emissiveIntensity:0.58});
  const roofM=M(0x24384e,0.85,0.5);
  const body=new THREE.Mesh(box(w,h,d),[mat,mat,roofM,roofM,mat,mat]);
  body.position.y=h/2;body.castShadow=true;body.receiveShadow=true;g.add(body);
@@ -139,6 +137,9 @@ function buildEnv(th){
  ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;envGroup.add(ground);
  const grid=new THREE.GridHelper(64,64,th.glow,0x1c4a72);
  grid.position.y=-0.56;grid.material.transparent=true;grid.material.opacity=0.06;envGroup.add(grid);
+ for(const[swx,swz,swr]of[[0,-6.1,0],[0,6.1,0],[-6.1,0,Math.PI/2],[6.1,0,Math.PI/2]]){
+  const walk=mesh(box(19,0.06,1.1),M(0x54687c,0.9,0.25),swx,-0.5,swz);walk.rotation.y=swr;
+  walk.receiveShadow=true;envGroup.add(walk);} // sidewalks ring the plaza
  // streets: dark asphalt bands with glowing lane markings flanking the board
  for(const[rx,rz,rot]of[[0,-7.6,0],[0,7.6,0],[-7.6,0,Math.PI/2],[7.6,0,Math.PI/2]]){
   const asp=asphalt(G.mission*13+Math.floor(rx+rz)+20);asp.repeat.set(7,1);
@@ -151,13 +152,13 @@ function buildEnv(th){
    if(rot)dash.rotation.y=Math.PI/2;dash.castShadow=false;envGroup.add(dash);}
  }
  // MIDGROUND buildings hugging the board: clearly visible, varied heights
- const mid=[[-9.5,-10.5,3.6,8.5,3.4,1],[-5,-11.5,3.2,5.6,3.2,0],[0,-12.5,4,9.5,3.6,0],
-  [5.2,-11.5,3.2,6.4,3.2,1],[10,-10.5,3.6,8.8,3.4,0],[-12,-5.5,3.4,6.2,3.2,0],[-12.8,-0.5,3.6,9,3.4,1],
-  [12,-5,3.4,7,3.2,0],[12.8,0,3.6,9.4,3.4,0]];
+ const mid=[[-10,-12.8,3.6,8.5,3.4,1],[-5.2,-13.2,3.2,5.6,3.2,0],[0,-13.6,4,9.5,3.6,0],
+  [5.4,-13.2,3.2,6.4,3.2,1],[10.2,-12.8,3.6,8.8,3.4,0],[-13.4,-5.5,3.4,6.2,3.2,0],[-13.8,-0.5,3.6,9,3.4,1],
+  [13.4,-5,3.4,7,3.2,0],[13.8,0,3.6,9.4,3.4,0]];
  for(const[x,z,w,h,d,r]of mid)building(x,z,w,h,d,th,rnd,!!r);
  // FOREGROUND ruined blocks at bottom corners, framing the shot
- building(-12.5,10.5,4.2,1.5,3.4,th,rnd,true);
- building(12.8,10.2,4.4,1.7,3.6,th,rnd,true);
+ building(-13.6,12.6,4.2,1.5,3.4,th,rnd,true);
+ building(13.8,12.4,4.4,1.7,3.6,th,rnd,true);
  // foreground rubble silhouettes framing the bottom corners
  for(const[fx,fz,fs]of[[-8.6,8.8,1.6],[8.9,8.4,1.9],[-10.5,6.8,1.2],[10.8,6.2,1.3]]){
   const rock=mesh(box(fs,fs*0.55,fs*0.8),
@@ -248,19 +249,14 @@ function buildBoard(th){
   new THREE.MeshStandardMaterial({map:asp,roughness:0.94,metalness:0.16,emissive:0x1a2230,emissiveMap:asp,emissiveIntensity:0.3}),0,-0.09,0);
  terrain.rotation.x=-Math.PI/2;terrain.receiveShadow=true;boardGroup.add(terrain);
  const wash=mesh(new THREE.PlaneGeometry(30,30),
-  new THREE.MeshBasicMaterial({color:0x8a5a34,transparent:true,opacity:0.2,depthWrite:false}),0,-0.075,0);
+  new THREE.MeshBasicMaterial({color:0x8a5a34,transparent:true,opacity:0.13,depthWrite:false}),0,-0.075,0);
  wash.rotation.x=-Math.PI/2;wash.castShadow=false;boardGroup.add(wash); // warm scorched-earth tint
  for(const[sx,sz,sr]of[[-5.6,3.4,0.5],[5.8,2.2,-0.4],[-4.4,-5.8,0.2],[4.8,-5.4,0.9]]){
   for(let r2=0;r2<3;r2++)for(let i2=0;i2<6;i2++){ // long sandbag lines framing the fight
    const bag=mesh(new THREE.CapsuleGeometry(0.13,0.2,4,10),M(r2%2?0x8a764f:0x6e5c3a,0.95,0.08),
     sx+Math.cos(sr)*(i2-2.5)*0.27,0.02+r2*0.2,sz-Math.sin(sr)*(i2-2.5)*0.27);
    bag.rotation.z=Math.PI/2;bag.rotation.y=sr;boardGroup.add(bag);}}
- // broken street crossing the battlefield diagonally, worn lane paint
- const street=mesh(box(24,0.03,2.6),
-  new THREE.MeshStandardMaterial({map:asphalt(G.mission*23+8),roughness:0.95,metalness:0.14}),0,-0.045,1.4);
- street.rotation.y=0.42;street.receiveShadow=true;boardGroup.add(street);
- for(let i=-5;i<=5;i++){const dash=mesh(box(0.9,0.02,0.15),glow(0xffd166,0.7),
-   Math.cos(0.42)*i*1.9,-0.02,1.4-Math.sin(0.42)*i*1.9);dash.rotation.y=0.42;dash.castShadow=false;boardGroup.add(dash);}
+ addPlaza(boardGroup,G.mission);
  // craters and scattered debris across the ground
  const drnd=seeded(G.mission*41+9);
  for(let i=0;i<14;i++){const cx=(drnd()-0.5)*15,cz=(drnd()-0.5)*15;
@@ -379,7 +375,7 @@ function syncUnits(dt){
  for(const u of G.units){
   if(u.hp<=0)continue;alive.add(u.uid);
   let o=unitObjs.get(u.uid);
-  if(!o){o=buildUnit(u);o.scale.setScalar(u.kind==='core'?1.38:1.06);o.position.copy(V(u.x,u.y,0.11));
+  if(!o){o=buildUnit(u);if(u.side==='player')o.scale.set(0.68,0.88,0.68);else o.scale.setScalar(u.kind==='core'?1.5:1.17);o.position.copy(V(u.x,u.y,0.11));
    o.rotation.y=u.side==='player'?0.62:0.88;unitObjs.set(u.uid,o);dynGroup.add(o);}
   o.position.lerp(V(u.x,u.y,0.11),Math.min(1,dt*7));
   o.position.y=0.11+(u.kind==='core'?Math.sin(G.time*1.6)*0.07:Math.sin(G.time*2.2+u.anim)*0.018);
@@ -473,11 +469,11 @@ function syncDyn(){
  for(const ec of G.echoes){
   const owner=G.units.find(u=>u.name===ec.of);
   const ghost=ghostOf(owner?owner.kind:'scout','#7ee7ff');
-  ghost.position.copy(V(ec.x,ec.y,0.11));ghost.rotation.y=0.62;ghost.scale.setScalar(1.06);dynGroup.add(ghost);
+  ghost.position.copy(V(ec.x,ec.y,0.11));ghost.rotation.y=0.62;ghost.scale.set(0.68,0.88,0.68);dynGroup.add(ghost);
   for(let gi=1;gi<=2;gi++){const trail=ghostOf(owner?owner.kind:'scout','#7ee7ff'); // echo afterimages
    trail.traverse(n=>{if(n.isMesh)n.material.opacity=0.4-gi*0.13;});
    trail.position.copy(V(ec.x-gi*0.32,ec.y+gi*0.32,0.11));trail.rotation.y=0.62;
-   trail.scale.setScalar(1.06);dynGroup.add(trail);}
+   trail.scale.set(0.68,0.88,0.68);dynGroup.add(trail);}
   dynGroup.add(flatRing(ec.x,ec.y,0.56,0x7ee7ff,0.95));
   const path=owner&&G.lastPath[owner.uid];
   if(path)for(let i=0;i<path.length;i++){
@@ -537,9 +533,9 @@ function drawLabels(){
   if(e.intent.dmg)pill(c,p.x+18,p.y+18,'-'+e.intent.dmg,'#ffd166','rgba(40,14,10,.9)','700 14px '+MONO);
  });
  const sorted=[...G.units].filter(u=>u.hp>0).sort((a,b)=>(a.x+a.y)-(b.x+b.y));
- for(const u of sorted){
-  const headY=u.kind==='core'?3.35:u.kind==='commander'?3.3:2.55;
-  const p=project(V(u.x,u.y,headY));if(p.behind)continue;
+ sorted.forEach((u,ui)=>{
+  const headY=u.kind==='core'?3.35:u.kind==='commander'?3.3:u.side==='player'?1.95:2.55;
+  const p=project(V(u.x,u.y,headY));if(p.behind)return;p.y-=(ui%2)*17;
   pill(c,p.x,p.y,u.name,u.side==='player'?'#54e0ff':'#ff8a7a',
    u.side==='player'?'rgba(6,26,48,.9)':'rgba(48,12,16,.9)','800 15px '+COND);
   const seg=10,on=Math.round(Math.max(0,u.hp/u.maxhp)*seg),w=seg*7;
@@ -550,18 +546,10 @@ function drawLabels(){
   if(u.jam>0)pill(c,p.x,p.y-27,'JAMMED','#ffd166','rgba(40,26,4,.92)','800 12px '+COND);
   if(u.redirect>0)pill(c,p.x,p.y-27,'HIJACKED','#37e0ff','rgba(4,32,48,.94)','800 12px '+COND);
   if(u.marked>0)pill(c,p.x,p.y-27,'MARKED +4','#52ffb8','rgba(4,36,24,.92)','800 12px '+COND);
- }
+ });
  for(const ec of G.echoes){
   const p=project(V(ec.x,ec.y,2.6));
   pill(c,p.x,p.y,'◈ ECHO','#7ee7ff','rgba(6,32,52,.92)','800 14px '+COND);
- }
- for(const row of G.tiles)for(const t of row)if(t.cover){
-  const p=project(V(t.x,t.y,0.34));
-  c.font='800 11px '+COND;c.textAlign='center';c.textBaseline='middle';
-  const label=(t.cover===2?'HEAVY':'COVER')+' -'+(t.cover===2?5:3);
-  const w=c.measureText(label).width+10;
-  c.fillStyle='rgba(4,18,34,.78)';c.fillRect(p.x-w/2,p.y-8,w,16);
-  c.fillStyle=t.cover===2?'#ffd166':'#aef4ff';c.fillText(label,p.x,p.y+0.5);
  }
  for(const f of G.floaters){
   const p=project(V(f.x,f.y,2.3+f.t*0.9));

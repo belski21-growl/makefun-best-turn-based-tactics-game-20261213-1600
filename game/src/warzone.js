@@ -7,12 +7,12 @@ import {rubble,hazard} from './textures.js';
 function smoke(group,x,y,z,scale=1,dark=0x232830){
  for(let i=0;i<7;i++){const r=(0.32+i*0.13)*scale;
   const puff=mesh(sph(r,12),new THREE.MeshBasicMaterial({color:dark,transparent:true,
-   opacity:0.2-i*0.02,depthWrite:false}),x+Math.sin(i*1.7)*0.22*scale,y+i*0.52*scale,z+Math.cos(i*1.3)*0.16*scale);
+   opacity:0.3-i*0.03,depthWrite:false}),x+Math.sin(i*1.7)*0.22*scale,y+i*0.52*scale,z+Math.cos(i*1.3)*0.16*scale);
   puff.name='smokePuff';puff.castShadow=false;puff.userData.phase=i*0.9+x;group.add(puff);}
 }
 function fire(group,x,y,z,s=1){
- const outer=mesh(new THREE.ConeGeometry(0.42*s,1.15*s,14),
-  new THREE.MeshBasicMaterial({color:0xff7a2e,transparent:true,opacity:0.72,depthWrite:false}),x,y+0.45*s,z);
+ const outer=mesh(new THREE.ConeGeometry(0.55*s,1.45*s,14),
+  new THREE.MeshBasicMaterial({color:0xff7a2e,transparent:true,opacity:0.85,depthWrite:false}),x,y+0.55*s,z);
  outer.name='fireGlow';outer.castShadow=false;group.add(outer);
  const inner=mesh(new THREE.ConeGeometry(0.22*s,0.75*s,12),
   new THREE.MeshBasicMaterial({color:0xffd166,transparent:true,opacity:0.92,depthWrite:false}),x,y+0.32*s,z);
@@ -112,4 +112,22 @@ export function addBoardWar(group,th,rnd,mission){
   const orb=mesh(sph(0.17,16),glow(col,2.5),px,1.82,pz);orb.name='relayOrb';group.add(orb);
   const ring=mesh(new THREE.TorusGeometry(0.34,0.025,8,32),glow(col,1.8),px,1.82,pz);
   ring.rotation.x=Math.PI/2.4;ring.name='relayRing';group.add(ring);}
+}
+
+export function addPlaza(group,mission){
+ // painted plaza rings and scorched cracks: terrain detail that reads top-side
+ for(const[pr,pc,po]of[[3.4,0xffd166,0.34],[5.2,0x54e0ff,0.22],[6.8,0xff8a3d,0.2]]){
+  const ring=mesh(new THREE.RingGeometry(pr-0.09,pr,64),
+   new THREE.MeshBasicMaterial({color:pc,transparent:true,opacity:po,depthWrite:false}),0,-0.028,0);
+  ring.rotation.x=-Math.PI/2;ring.castShadow=false;group.add(ring);}
+ for(let i=0;i<16;i++){const a=i/16*Math.PI*2; // radial plaza ticks
+  const tick=mesh(box(0.55,0.02,0.11),glow(i%2?0xffd166:0x54e0ff,0.8),
+   Math.cos(a)*4.3,-0.022,Math.sin(a)*4.3);tick.rotation.y=-a;tick.castShadow=false;group.add(tick);}
+ let cs=mission*53+7;const crnd=()=>{cs=(cs*1103515245+12345)%2147483648;return cs/2147483648;};
+ for(let i=0;i<26;i++){let cx=(crnd()-0.5)*14,cz=(crnd()-0.5)*14; // glowing battle cracks
+  for(let seg=0;seg<4;seg++){const nx=cx+(crnd()-0.5)*1.3,nz=cz+(crnd()-0.5)*1.3;
+   const len=Math.hypot(nx-cx,nz-cz);
+   const crack=mesh(box(len,0.018,0.045),glow(seg%2?0xff8a3d:0xffd166,1.15),
+    (cx+nx)/2,-0.02,(cz+nz)/2);crack.rotation.y=-Math.atan2(nz-cz,nx-cx);
+   crack.castShadow=false;group.add(crack);cx=nx;cz=nz;}}
 }
