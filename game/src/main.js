@@ -4,6 +4,23 @@ import {G,startMission,reachable,unitAt,tileAt,dist,los,previewDamage,dealDamage
 import {MISSIONS,UPGRADES} from './data.js';
 import {draw,pick,iso} from './render.js';
 import {sfx} from './audio.js';
+// Detailed SVG portraits per specialist: helmet, visor, armor, signature gear.
+function portrait(u){const A=u.color,visor=u.kind==='scout'?'#52ffb8':'#7ee7ff';
+ const gear={vanguard:`<path d="M34 16 L46 21 L44 44 L34 48 Z" fill="#1d5f86" stroke="#aef4ff" stroke-width="1.6"/><circle cx="39" cy="32" r="3.4" fill="#dffaff"/>`,
+  scout:`<path d="M12 14 A15 15 0 0 1 38 10" fill="none" stroke="${A}" stroke-width="2.4"/><line x1="33" y1="9" x2="43" y2="2" stroke="${A}" stroke-width="2"/><circle cx="44" cy="2" r="2.4" fill="${A}"/>`,
+  engineer:`<rect x="2" y="18" width="9" height="26" rx="2" fill="#22303f"/><circle cx="6.5" cy="25" r="2.6" fill="${A}"/><circle cx="6.5" cy="35" r="2.6" fill="${A}"/><circle cx="40" cy="38" r="6" fill="none" stroke="${A}" stroke-width="2"/>`,
+  marksman:`<line x1="14" y1="40" x2="47" y2="26" stroke="#141e2a" stroke-width="4"/><rect x="42" y="22" width="7" height="4" fill="${A}"/><circle cx="30" cy="31" r="2.4" fill="${A}"/>`}[u.kind]||'';
+ return `<svg viewBox="0 0 50 50" width="46" height="46" aria-hidden="true">
+ <defs><linearGradient id="pg${u.kind}" x1="0" y1="0" x2="0" y2="1">
+ <stop offset="0" stop-color="#16324f"/><stop offset="1" stop-color="#081627"/></linearGradient></defs>
+ <rect width="50" height="50" fill="url(#pg${u.kind})"/>
+ <path d="M8 50 L13 34 L37 34 L42 50 Z" fill="#54687e"/>
+ <path d="M13 34 L37 34 L34 43 L16 43 Z" fill="${A}"/>
+ <circle cx="25" cy="39" r="2.8" fill="#eafcff"/>
+ <path d="M7 36 L14 33 L14 42 L8 44 Z" fill="${A}"/><path d="M43 36 L36 33 L36 42 L42 44 Z" fill="${A}"/>
+ <path d="M15 20 a10 10 0 0 1 20 0 l-1 9 -18 0 Z" fill="#d7e6f2"/>
+ <path d="M16 21 L35 21 L33 28 L18 28 Z" fill="#0a2438"/>
+ <rect x="18" y="22.4" width="15" height="3.2" rx="1.6" fill="${visor}"/>${gear}</svg>`;}
 const cv=document.getElementById('game'),c=cv.getContext('2d');
 const $=id=>document.getElementById(id);
 let W=1280,H=720,bannerT=0;
@@ -20,7 +37,7 @@ export function refresh(){
  $('relayLbl').textContent='RELAY: '+(G.relayMine?'CAPTURED ✓':'HOSTILE');
  $('squad').innerHTML=G.units.filter(u=>u.side==='player').map(u=>
   `<div class="card ${G.sel===u?'sel':''} ${u.acted&&u.moved?'done':''}" data-uid="${u.uid}">
-   <div class="face" style="background:${u.color}">${u.name[0]}</div>
+   <div class="face">${portrait(u)}</div>
    <div style="flex:1"><div class="nm">${u.name} ${u.hp<=0?'✕':u.acted?'✓':''}</div>
    <div class="hp">HP ${u.hp}/${u.maxhp} · MOV ${u.move} · RNG ${u.range}</div>
    <div class="bar"><i style="width:${Math.max(0,u.hp/u.maxhp*100)}%"></i></div></div></div>`).join('');
