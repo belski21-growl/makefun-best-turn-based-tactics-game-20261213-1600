@@ -16,7 +16,7 @@ function cracks(c,w,h,rnd,n,col){c.strokeStyle=col;c.lineWidth=1.4;
 
 // Building facade: panel grid, lit windows in warm/cool mix, broken dark
 // windows, scorch streaks, floor bands. Returns {map, emissiveMap}.
-export function facade(seed,base='#33465e',warm=true){
+export function facade(seed,base='#4a3b2a',warm=true){
  const rnd=seeded(seed),lit=[];
  const draw=(c,w,h,emissive)=>{
   c.fillStyle=emissive?'#000000':base;c.fillRect(0,0,w,h);
@@ -36,22 +36,22 @@ export function facade(seed,base='#33465e',warm=true){
   for(let y=10;y<h-14;y+=26)for(let x=9;x<w-14;x+=21){
    const roll=r2();
    if(emissive){ if(roll>0.45){const warmWin=r2()>0.35;
-     c.fillStyle=warmWin?'#ffca7a':'#9fe8ff';c.globalAlpha=0.55+r2()*0.45;
+     c.fillStyle=warmWin?'#ffca7a':'#ffd9a0';c.globalAlpha=0.55+r2()*0.45;
      c.fillRect(x,y,12,15);c.globalAlpha=1;} }
-   else if(roll>0.45){c.fillStyle='#1a2c44';c.fillRect(x,y,12,15);}
+   else if(roll>0.45){c.fillStyle='#2e2114';c.fillRect(x,y,12,15);}
    else if(roll>0.18){c.fillStyle='rgba(10,18,30,.96)';c.fillRect(x,y,12,15);
-    c.strokeStyle='rgba(160,200,230,.35)';c.lineWidth=1;
+    c.strokeStyle='rgba(220,190,150,.35)';c.lineWidth=1;
     c.beginPath();c.moveTo(x,y);c.lineTo(x+12,y+15);c.moveTo(x+12,y);c.lineTo(x,y+15);c.stroke();}
-   else{c.fillStyle='#0d1624';c.fillRect(x,y,12,15);}
+   else{c.fillStyle='#171008';c.fillRect(x,y,12,15);}
   }
   if(!emissive){cracks(c,w,h,rnd,5,'rgba(6,10,18,.55)');
    for(let i=0;i<9;i++){const x=14+rnd()*(w-50),y=30+rnd()*(h-90); // balconies + AC units
-    c.fillStyle='rgba(20,34,52,.9)';c.fillRect(x,y,34,5);
-    c.strokeStyle='rgba(160,200,230,.4)';c.lineWidth=1;
+    c.fillStyle='rgba(34,24,14,.9)';c.fillRect(x,y,34,5);
+    c.strokeStyle='rgba(220,190,150,.4)';c.lineWidth=1;
     for(let b=0;b<6;b++){c.beginPath();c.moveTo(x+b*6,y-9);c.lineTo(x+b*6,y);c.stroke();}
-    c.fillStyle='rgba(120,150,180,.75)';c.fillRect(x+38,y-8,13,11);}
+    c.fillStyle='rgba(160,130,95,.75)';c.fillRect(x+38,y-8,13,11);}
    const gx=rnd()*w*0.6,gy=h*0.55+rnd()*h*0.3; // graffiti streak, war-tagged wall
-   c.fillStyle=['rgba(84,224,255,.5)','rgba(255,92,225,.45)','rgba(255,209,102,.5)'][seed%3];
+   c.fillStyle=['rgba(255,179,71,.5)','rgba(255,74,61,.45)','rgba(255,209,102,.5)'][seed%3];
    for(let i=0;i<5;i++)c.fillRect(gx+i*17,gy+((i*29)%23),12,5);
    c.fillStyle='rgba(4,6,10,.85)';c.beginPath(); // blasted hole
    c.ellipse(w*0.72,h*0.3,26,38,0.4,0,7);c.fill();}
@@ -64,13 +64,13 @@ export function facade(seed,base='#33465e',warm=true){
 export function asphalt(seed){
  const rnd=seeded(seed);
  const t=canvas(512,512,(c,w,h)=>{
-  c.fillStyle='#232b38';c.fillRect(0,0,w,h);
+  c.fillStyle='#33271a';c.fillRect(0,0,w,h);
   for(let i=0;i<5200;i++){c.fillStyle=rnd()>0.5?'rgba(255,255,255,.05)':'rgba(0,0,0,.16)';
    c.fillRect(rnd()*w,rnd()*h,2,2);}
   grime(c,w,h,rnd,20,0.55);cracks(c,w,h,rnd,16,'rgba(5,8,14,.8)');
-  c.fillStyle='rgba(255,209,102,.5)';
+  c.fillStyle='rgba(255,209,102,.22)';
   for(let x=10;x<w;x+=86)c.fillRect(x,h/2-4,48,8);
-  c.fillStyle='rgba(120,220,255,.28)';c.fillRect(0,26,w,5);c.fillRect(0,h-31,w,5);
+  c.fillStyle='rgba(255,190,110,.2)';c.fillRect(0,26,w,5);c.fillRect(0,h-31,w,5);
   for(let i=0;i<7;i++){const x=rnd()*w,y=rnd()*h,r=26+rnd()*60; // scorch patches
    const g=c.createRadialGradient(x,y,0,x,y,r);
    g.addColorStop(0,'rgba(6,6,8,.72)');g.addColorStop(0.7,'rgba(90,44,20,.32)');g.addColorStop(1,'rgba(0,0,0,0)');
@@ -85,13 +85,13 @@ export function asphalt(seed){
 }
 
 // Ground concrete for the wide district.
-export function concrete(seed,base='#2b3a4e'){
+export function concrete(seed,base='#453723'){
  const rnd=seeded(seed);
  const t=canvas(512,512,(c,w,h)=>{
   c.fillStyle=base;c.fillRect(0,0,w,h);
   for(let i=0;i<4200;i++){c.fillStyle=rnd()>0.5?'rgba(255,255,255,.045)':'rgba(0,0,0,.14)';
    c.fillRect(rnd()*w,rnd()*h,2,2);}
-  c.strokeStyle='rgba(8,16,28,.65)';c.lineWidth=3;
+  c.strokeStyle='rgba(20,12,4,.65)';c.lineWidth=3;
   for(let x=0;x<=w;x+=128){c.beginPath();c.moveTo(x,0);c.lineTo(x,h);c.stroke();
    c.beginPath();c.moveTo(0,x);c.lineTo(w,x);c.stroke();}
   grime(c,w,h,rnd,24,0.5);cracks(c,w,h,rnd,12,'rgba(6,10,18,.6)');
@@ -116,8 +116,8 @@ export function tileTop(seed,base,glowCss){
   c.moveTo(24,h/2);c.lineTo(w-24,h/2);
   c.strokeStyle='rgba(12,26,44,.5)';c.lineWidth=3;c.stroke();
   for(const[x,y]of[[34,34],[w-34,34],[34,h-34],[w-34,h-34],[w/2,34],[w/2,h-34]]){
-   c.fillStyle='#d9ecff';c.beginPath();c.arc(x,y,6,0,7);c.fill();
-   c.fillStyle='#33506e';c.beginPath();c.arc(x,y,3,0,7);c.fill();}
+   c.fillStyle='#e8d9bd';c.beginPath();c.arc(x,y,6,0,7);c.fill();
+   c.fillStyle='#4a3820';c.beginPath();c.arc(x,y,3,0,7);c.fill();}
   grime(c,w,h,rnd,7,0.35);
  });
 }
@@ -126,7 +126,7 @@ export function tileTop(seed,base,glowCss){
 export function hazard(seed,main='#c9862e'){
  const rnd=seeded(seed);
  return canvas(256,128,(c,w,h)=>{
-  c.fillStyle='#3a4658';c.fillRect(0,0,w,h);
+  c.fillStyle='#4a3b28';c.fillRect(0,0,w,h);
   for(let i=0;i<700;i++){c.fillStyle=rnd()>0.5?'rgba(255,255,255,.06)':'rgba(0,0,0,.18)';
    c.fillRect(rnd()*w,rnd()*h,2,2);}
   c.fillStyle=main;
@@ -138,10 +138,10 @@ export function hazard(seed,main='#c9862e'){
 }
 
 // Hologram signage panel with glyphs and bars.
-export function signage(seed,colorCss='#54e0ff'){
+export function signage(seed,colorCss='#ffb347'){
  const rnd=seeded(seed);
  return canvas(256,384,(c,w,h)=>{
-  c.fillStyle='rgba(4,24,44,.92)';c.fillRect(0,0,w,h);
+  c.fillStyle='rgba(24,14,4,.92)';c.fillRect(0,0,w,h);
   c.strokeStyle=colorCss;c.lineWidth=5;c.strokeRect(8,8,w-16,h-16);
   c.fillStyle=colorCss;
   c.beginPath();c.arc(w/2,86,44,0,7);c.globalAlpha=0.25;c.fill();c.globalAlpha=1;
@@ -158,7 +158,7 @@ export function signage(seed,colorCss='#54e0ff'){
 export function rubble(seed){
  const rnd=seeded(seed);
  return canvas(256,256,(c,w,h)=>{
-  c.fillStyle='#4c5a6c';c.fillRect(0,0,w,h);
+  c.fillStyle='#5c4a34';c.fillRect(0,0,w,h);
   for(let i=0;i<1600;i++){c.fillStyle=rnd()>0.5?'rgba(255,255,255,.07)':'rgba(0,0,0,.2)';
    c.fillRect(rnd()*w,rnd()*h,3,3);}
   c.strokeStyle='rgba(10,16,26,.7)';c.lineWidth=3;

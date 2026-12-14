@@ -5,16 +5,16 @@ import {MISSIONS,UPGRADES} from './data.js';
 import {draw,pick,iso} from './render.js';
 import {sfx} from './audio.js';
 // Detailed SVG portraits per specialist: helmet, visor, armor, signature gear.
-function portrait(u){const A=u.color,visor=u.kind==='scout'?'#52ffb8':'#7ee7ff';
- const gear={vanguard:`<path d="M34 16 L46 21 L44 44 L34 48 Z" fill="#1d5f86" stroke="#aef4ff" stroke-width="1.6"/><circle cx="39" cy="32" r="3.4" fill="#dffaff"/>`,
+function portrait(u){const A=u.color,visor='#ffb347';
+ const gear={vanguard:`<path d="M34 16 L46 21 L44 44 L34 48 Z" fill="#5c5638" stroke="#ffe3b3" stroke-width="1.6"/><circle cx="39" cy="32" r="3.4" fill="#ffe3b3"/>`,
   scout:`<path d="M12 14 A15 15 0 0 1 38 10" fill="none" stroke="${A}" stroke-width="2.4"/><line x1="33" y1="9" x2="43" y2="2" stroke="${A}" stroke-width="2"/><circle cx="44" cy="2" r="2.4" fill="${A}"/>`,
   engineer:`<rect x="2" y="18" width="9" height="26" rx="2" fill="#22303f"/><circle cx="6.5" cy="25" r="2.6" fill="${A}"/><circle cx="6.5" cy="35" r="2.6" fill="${A}"/><circle cx="40" cy="38" r="6" fill="none" stroke="${A}" stroke-width="2"/>`,
-  marksman:`<line x1="14" y1="40" x2="47" y2="26" stroke="#141e2a" stroke-width="4"/><rect x="42" y="22" width="7" height="4" fill="${A}"/><circle cx="30" cy="31" r="2.4" fill="${A}"/>`}[u.kind]||'';
+  marksman:`<line x1="14" y1="40" x2="47" y2="26" stroke="#241a0e" stroke-width="4"/><rect x="42" y="22" width="7" height="4" fill="${A}"/><circle cx="30" cy="31" r="2.4" fill="${A}"/>`}[u.kind]||'';
  return `<svg viewBox="0 0 50 50" width="50" height="50" aria-hidden="true">
  <defs><linearGradient id="pg${u.kind}" x1="0" y1="0" x2="0" y2="1">
- <stop offset="0" stop-color="#1d4a78"/><stop offset="1" stop-color="#081627"/></linearGradient>
+ <stop offset="0" stop-color="#5c4630"/><stop offset="1" stop-color="#171008"/></linearGradient>
  <linearGradient id="pa${u.kind}" x1="0" y1="0" x2="0" y2="1">
- <stop offset="0" stop-color="#c9ddef"/><stop offset="1" stop-color="#54687e"/></linearGradient></defs>
+ <stop offset="0" stop-color="#d9c8a8"/><stop offset="1" stop-color="#6e5a3e"/></linearGradient></defs>
  <rect width="50" height="50" fill="url(#pg${u.kind})"/>
  <path d="M0 12 H50 M0 25 H50 M0 38 H50 M12 0 V50 M25 0 V50 M38 0 V50" stroke="rgba(126,231,255,.14)"/>
  <circle cx="25" cy="24" r="19" fill="none" stroke="${A}" stroke-opacity=".45"/>
@@ -48,7 +48,7 @@ export function refresh(){
  const m=MISSIONS[G.mission];
  $('mTitle').textContent=m.name;$('mObj').textContent=m.objective;
  $('phase').textContent=G.phase==='player'?'PLAYER PHASE':G.phase==='enemy'?'ENEMY PHASE':'MISSION END';
- $('phase').style.color=G.phase==='enemy'?'#ff9a8a':'#8ff2ff';
+ $('phase').style.color=G.phase==='enemy'?'#ff9a8a':'#ffc266';
  $('turnSub').textContent='TURN '+G.turn+' · SENTINEL-09'+(G.mission===3?' · CORE PHASE '+G.bossPhase:'');
  $('hostiles').textContent=G.units.filter(u=>u.side==='enemy'&&u.hp>0).length;
  $('relayLbl').textContent='RELAY: '+(G.relayMine?'CAPTURED ✓':'HOSTILE');
@@ -83,7 +83,7 @@ function buildActions(){
 function setMode(mode){
  const u=G.sel;if(!u)return;
  if(mode==='shield'){u.acted=true;for(const a of G.units)if(a.side==='player'&&a.hp>0&&dist(u,a)<=1)a.shield=1;
-   fx('hit',u.x,u.y,u.x,u.y,'#7ee7ff');log('SHIELD WALL up — adjacent allies take half damage.');sfx.echo();afterAction();return;}
+   fx('hit',u.x,u.y,u.x,u.y,'#ffc266');log('SHIELD WALL up — adjacent allies take half damage.');sfx.echo();afterAction();return;}
  G.mode=mode;sfx.select();
  const hints={move:'Click a highlighted tile to move.',attack:'Click an enemy in range. Preview = exact damage.',
   knock:'Click an adjacent enemy to knock it back.',probe:'Click an enemy to mark it (+4 damage taken).',
@@ -142,7 +142,7 @@ cv.addEventListener('click',e=>{
      log(u.name+' moves to cover position.');afterAction();}return;}
  if(G.mode==='echo'&&!u.acted&&G.charge>0&&dist(u,p)<=4&&!target&&!t.block){
    G.charge--;u.acted=true;G.echoes.push({x:p.x,y:p.y,turns:2,of:u.name});
-   fx('echo',p.x,p.y,p.x,p.y,'#7ee7ff');sfx.echo();
+   fx('echo',p.x,p.y,p.x,p.y,'#ffc266');sfx.echo();
    log('TEMPORAL ECHO deployed — enemies will target the decoy.');afterAction();return;}
  if(G.mode==='ghost'&&!u.acted&&dist(u,p)<=4&&!target&&!t.block){
    fx('echo',u.x,u.y,p.x,p.y,'#52ffb8');u.x=p.x;u.y=p.y;u.acted=true;u.moved=true;sfx.echo();
@@ -156,9 +156,9 @@ function relayAction(u,t){
  if(G.mode==='hijack'){if(u.kind!=='engineer'){log('Only the ENGINEER can capture the relay.');refresh();return;}
    if(dist(u,t)>2){log('Engineer must be within 2 tiles of the relay.');refresh();return;}
    if(G.energy<2){log('Need 2 energy to hijack.');refresh();return;}
-   G.energy-=2;u.acted=true;G.relayMine=true;fx('beam',u.x,u.y,t.x,t.y,'#37e0ff');sfx.hijack();
-   banner('RELAY CAPTURED','THE NETWORK IS OURS');log('RELAY CAPTURED — network flipped to cyan.');afterAction();return;}
- if(G.mode==='overload'){u.acted=true;sfx.boom();fx('boom',t.x,t.y,t.x,t.y,'#37e0ff');
+   G.energy-=2;u.acted=true;G.relayMine=true;fx('beam',u.x,u.y,t.x,t.y,'#ffb347');sfx.hijack();
+   banner('RELAY CAPTURED','THE NETWORK IS OURS');log('RELAY CAPTURED — network flipped to amber.');afterAction();return;}
+ if(G.mode==='overload'){u.acted=true;sfx.boom();fx('boom',t.x,t.y,t.x,t.y,'#ffb347');
    for(const e of[...G.units])if(e.side==='enemy'&&e.hp>0)dealDamage(u,e,7,'Network overload');
    log('OVERLOAD cascades through every linked hostile.');afterAction();}
 }
@@ -191,14 +191,14 @@ function actOnEnemy(u,target,p){
    if(!hijackTargets(u).includes(target)){log('Target not hackable from here (range 5, core immune).');refresh();return;}
    showHijackChoice(u,target);return;}
  if(G.mode==='overload'){u.acted=true;sfx.boom();
-   fx('boom',target.x,target.y,target.x,target.y,'#37e0ff');
+   fx('boom',target.x,target.y,target.x,target.y,'#ffb347');
    dealDamage(u,target,8,'OVERLOAD');
    for(const e of[...G.units])if(e.side==='enemy'&&e.hp>0&&e!==target)dealDamage(u,e,4,'Linked overload');
    afterAction();return;}
 }
 function showHijackChoice(u,target){
  const pv=$('preview');pv.style.display='block';
- pv.innerHTML=`<div class="hd" style="font-size:20px;color:#7ee7ff">SIGNAL HIJACK · ${target.name}</div>
+ pv.innerHTML=`<div class="hd" style="font-size:20px;color:#ffb347">SIGNAL HIJACK · ${target.name}</div>
  <div class="ln">Cost 2⚡ · network link visible · pick the consequence:</div>
  <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
  <button data-hj="redirect">⇄ REDIRECT<br><small>attacks its own ally</small></button>
@@ -207,7 +207,7 @@ function showHijackChoice(u,target){
  <button data-hj="cancel">CANCEL</button></div>`;
  pv.querySelectorAll('[data-hj]').forEach(b=>b.onclick=()=>{
    pv.style.display='none';const k=b.dataset.hj;if(k==='cancel'){refresh();return;}
-   G.energy-=2;u.acted=true;sfx.hijack();fx('beam',u.x,u.y,target.x,target.y,'#37e0ff');
+   G.energy-=2;u.acted=true;sfx.hijack();fx('beam',u.x,u.y,target.x,target.y,'#ffb347');
    if(k==='redirect'){target.redirect=1;banner('SIGNAL HIJACKED','TARGET REDIRECTED');}
    if(k==='jam'){target.jam=1;banner('SIGNAL JAMMED',target.name+' OFFLINE');}
    if(k==='overload'){dealDamage(u,target,9,'Hijack overload');
@@ -235,7 +235,7 @@ function updatePreview(){
    <div class="math">${rows.join('')}</div>`;
  } else if(target&&target.side==='enemy'&&G.mode==='hijack'){
    pv.style.display='block';
-   pv.innerHTML=`<div class="hd" style="font-size:18px;color:#7ee7ff">HIJACK ${target.name}</div>
+   pv.innerHTML=`<div class="hd" style="font-size:18px;color:#ffb347">HIJACK ${target.name}</div>
    <div class="ln">Cost 2⚡ · range ${dist(u,target)}/5 · redirect, jam or overload its network link.</div>`;
  } else pv.style.display='none';
 }

@@ -32,7 +32,7 @@ function gun(dark,accM,trim,len=1.05){
  g.add(plate(dark,0.08,0.13,0.3,0,-0.02,-len*0.38,0.12));        // stock
  g.add(plate(dark,0.06,0.16,0.08,0,-0.16,-len*0.12,0.5));        // grip
  const sc=mesh(cyl(0.042,0.042,0.24,10),dark,0,0.19,0.05);sc.rotation.x=Math.PI/2;g.add(sc);
- g.add(mesh(sph(0.036),glow(0xaef4ff,2.6),0,0.19,0.18));
+ g.add(mesh(sph(0.036),glow(0xffe3b3,2.2),0,0.19,0.18));
  g.add(plate(trim,0.125,0.03,len*0.34,0,-0.045,0.04));           // side glow strip
  for(let i=0;i<4;i++)g.add(plate(accM,0.125,0.025,0.045,0,0.02,-len*0.16+i*0.09)); // rail teeth
  return g;}
@@ -41,9 +41,9 @@ function gun(dark,accM,trim,len=1.05){
 function humanoid(u){
  const g=new THREE.Group();
  const acc=new THREE.Color(u.color),visor=u.kind==='scout'?0x52ffb8:0x7ee7ff;
- const armor=M(0x7e9cb4,0.42,0.85,0.03),armor2=M(acc.clone().lerp(new THREE.Color(0xdfeaf2),0.3),0.32,0.72,0.2),
-  dark=M(0x1a2a3e,0.5,0.85),joint=M(0x16263a,0.55,0.8),accM=M(acc.clone().lerp(new THREE.Color(0x54e0ff),0.45),0.28,0.7,0.55),
-  visorM=glow(visor,3.2),trim=glow(0x54e0ff,2);
+ const armor=M(0x6e6a4e,0.62,0.45,0.02),armor2=M(acc.clone().lerp(new THREE.Color(0xc9b490),0.55),0.5,0.5,0.08),
+  dark=M(0x2e2a1e,0.65,0.5),joint=M(0x241f16,0.7,0.45),accM=M(acc.clone().lerp(new THREE.Color(0xffb347),0.4),0.45,0.55,0.25),
+  visorM=glow(visor,3.2),trim=glow(0xffb347,1.5);
  const bulk=u.kind==='vanguard'?1.28:u.kind==='scout'?0.84:1;
  // dynamic pose per specialist: hip height, torso lean, joint chains
  const POSE={
@@ -83,7 +83,7 @@ function humanoid(u){
  for(const dx of[-0.13,0.13])U.add(plate(dark,0.035,0.3,0.03,dx*bulk,1.22,0.215,-0.1)); // panel lines
  U.add(plate(trim,0.4*bulk,0.04,0.03,0,1.05,0.21,-0.08));             // decal stripe
  U.add(plate(armor2,0.4*bulk,0.14,0.09,0,0.98,0.16,-0.06));
- U.add(mesh(sph(0.075),glow(0x7ee7ff,3),0,1.24,0.23));
+ U.add(mesh(sph(0.075),glow(0xffc266,2.4),0,1.24,0.23));
  const coreRing=mesh(new THREE.TorusGeometry(0.11,0.018,8,24),trim,0,1.24,0.23);U.add(coreRing);
  U.add(plate(trim,0.3*bulk,0.035,0.03,0,1.38,0.2));
  for(let i=0;i<3;i++)U.add(plate(dark,0.3*bulk,0.03,0.04,0,1.06+i*0.13,-0.21)); // back vents
@@ -101,7 +101,7 @@ function humanoid(u){
  U.add(plate(dark,0.34,0.05,0.3,0,1.8,0.02)); // helmet brim plate
  U.add(plate(trim,0.3,0.025,0.03,0,1.6,0.22)); // visor lower light line
  U.add(plate(dark,0.3,0.09,0.1,0,1.74,0.13,-0.15));
- U.add(plate(dark,0.27,0.22,0.09,0,1.58,0.15));
+ U.add(plate(M(0xb98a68,0.75,0.05),0.24,0.2,0.09,0,1.58,0.15)); // skin face, human not robot
  U.add(plate(visorM,0.25,0.06,0.035,0,1.66,0.21));
  U.add(plate(armor2,0.2,0.09,0.08,0,1.47,0.15));
  U.add(plate(accM,0.055,0.14,0.34,0,1.86,-0.02));
@@ -110,27 +110,27 @@ function humanoid(u){
   pod.rotation.z=Math.PI/2;U.add(pod);}
  U.add(mesh(cyl(0.1,0.12,0.13),joint,0,1.44,0));
  if(u.kind==='vanguard'){
-  const sh=plate(M(0x1d6f9e,0.3,0.8,0.3),0.68,1.05,0.08,-0.46,0.82,0.36,0,0.25);
-  U.add(sh);U.add(plate(glow(0x54e0ff,1.8),0.72,0.09,0.1,-0.46,1.38,0.36,0,0.25));
-  U.add(plate(glow(0x54e0ff,1.2),0.09,0.9,0.1,-0.46,0.82,0.38,0,0.25));
-  U.add(mesh(sph(0.1),glow(0xdffaff,2.4),-0.46,0.88,0.44));
+  const sh=plate(M(0x5c5638,0.55,0.55,0.15),0.68,1.05,0.08,-0.46,0.82,0.36,0,0.25);
+  U.add(sh);U.add(plate(glow(0xffb347,1.4),0.72,0.09,0.1,-0.46,1.38,0.36,0,0.25));
+  U.add(plate(glow(0xffb347,1),0.09,0.9,0.1,-0.46,0.82,0.38,0,0.25));
+  U.add(mesh(sph(0.1),glow(0xffe3b3,2),-0.46,0.88,0.44));
   const vg=gun(dark,accM,trim,0.85);vg.position.set(0.5,0.92,0.5);vg.rotation.x=-0.04;U.add(vg);
   U.add(plate(trim,0.68,0.05,0.1,-0.46,0.42,0.38,0,0.25)); // shield bottom trim
  }
  if(u.kind==='scout'){
   const ant=mesh(cyl(0.013,0.013,0.55),dark,0.17,2.0,-0.05);ant.rotation.z=-0.25;U.add(ant);
-  U.add(mesh(sph(0.045),glow(0x52ffb8,2.8),0.24,2.26,-0.05));
+  U.add(mesh(sph(0.045),glow(0xffb347,2.2),0.24,2.26,-0.05));
   U.add(plate(dark,0.32,0.46,0.15,0,1.2,-0.26));
-  U.add(plate(glow(0x52ffb8,1.6),0.2,0.06,0.04,0,1.34,-0.35));
-  const car=gun(dark,accM,glow(0x52ffb8,2),0.95);car.position.set(0.05,1.04,0.52);car.rotation.y=0.06;U.add(car);
+  U.add(plate(glow(0xffb347,1.3),0.2,0.06,0.04,0,1.34,-0.35));
+  const car=gun(dark,accM,glow(0xffb347,1.6),0.95);car.position.set(0.05,1.04,0.52);car.rotation.y=0.06;U.add(car);
  }
  if(u.kind==='engineer'){
   U.add(plate(dark,0.46,0.62,0.22,0,1.22,-0.29));
   U.add(plate(armor2,0.38,0.2,0.06,0,1.42,-0.41));
-  for(const dy of[-0.16,0.1])U.add(mesh(sph(0.06),glow(0x37e0ff,2.6),0,1.22+dy,-0.42));
-  const ring=mesh(new THREE.TorusGeometry(0.2,0.03,10,32),glow(0x37e0ff,2.6),0.54,1.02,0.66);
+  for(const dy of[-0.16,0.1])U.add(mesh(sph(0.06),glow(0xffb347,2.2),0,1.22+dy,-0.42));
+  const ring=mesh(new THREE.TorusGeometry(0.2,0.03,10,32),glow(0xffb347,2.2),0.54,1.02,0.66);
   ring.rotation.x=1.1;U.add(ring);
-  const ring2=mesh(new THREE.TorusGeometry(0.13,0.022,10,28),glow(0xaef4ff,2.2),0.54,1.02,0.66);
+  const ring2=mesh(new THREE.TorusGeometry(0.13,0.022,10,28),glow(0xffe3b3,1.9),0.54,1.02,0.66);
   ring2.rotation.x=1.1;ring2.rotation.y=0.7;U.add(ring2);
   const ep=gun(dark,accM,trim,0.62);ep.position.set(-0.44,0.94,0.48);U.add(ep);
  }
@@ -139,13 +139,13 @@ function humanoid(u){
   rifle.rotation.x=-0.02;U.add(rifle);
   for(const s of[-1,1]){const bip=mesh(cyl(0.016,0.016,0.42,6),dark,0.12+s*0.12,0.86,1.12);
    bip.rotation.z=s*0.42;U.add(bip);} // bipod legs
-  U.add(plate(M(0xc9d9e6,0.5,0.65),0.38,0.44,0.14,0,1.18,-0.26));
+  U.add(plate(M(0x8a7a58,0.65,0.4),0.38,0.44,0.14,0,1.18,-0.26));
   U.add(plate(glow(0xffd166,1.4),0.24,0.05,0.04,0,1.32,-0.34));
  }
  // shared hero detail: backpack antenna, holster, chest light strips, elbow pads
  U.add(plate(dark,0.34*bulk,0.5,0.16,0,1.18,-0.3));
  const ant2=mesh(cyl(0.012,0.012,0.62),dark,-0.24*bulk,1.85,-0.3);ant2.rotation.z=0.18;U.add(ant2);
- U.add(mesh(sph(0.04),glow(0x54e0ff,2.6),-0.3*bulk,2.16,-0.3));
+ U.add(mesh(sph(0.04),glow(0xffb347,2.2),-0.3*bulk,2.16,-0.3));
  U.add(plate(dark,0.13,0.3,0.09,0.3*bulk,0.62,0.1,0.15)); // thigh holster
  U.add(plate(trim,0.05,0.2,0.04,-0.2*bulk,1.3,0.22));U.add(plate(trim,0.05,0.2,0.04,0.2*bulk,1.3,0.22));
  for(const arm of POSE.arms)U.add(mesh(sph(0.1*bulk),accM,...arm[1])); // elbow pads
@@ -296,7 +296,7 @@ function core(){
  g.add(mesh(sph(0.22,22),glow(0xffffff,2.8),0,2.34,0.34));
  g.add(plate(dark,0.7,0.16,0.5,0,2.86,0));
  for(let i=0;i<3;i++){const ring=mesh(new THREE.TorusGeometry(0.78+i*0.24,0.038,10,52),
-   i===1?glow(0x54e0ff,1.9):pink,0,2.34,0);
+   i===1?glow(0xffb347,1.6):pink,0,2.34,0);
   ring.rotation.x=Math.PI/2+i*0.42;ring.rotation.y=i*0.7;ring.name='coreRing'+i;g.add(ring);}
  for(let i=0;i<6;i++){const a=i*Math.PI/3;
   const fin=plate(body,0.09,1.0,0.34,Math.cos(a)*0.68,0.82,Math.sin(a)*0.68,0,-a,Math.cos(a)*0.25);
@@ -316,8 +316,8 @@ export function buildUnit(u){
 }
 export function ghostOf(kind,color){
  const src=buildUnit({side:'player',kind,color});
- const mat=new THREE.MeshStandardMaterial({color:0x7ee7ff,transparent:true,opacity:0.4,
-  emissive:0x37b6ff,emissiveIntensity:1.2,roughness:0.2,metalness:0,depthWrite:false});
+ const mat=new THREE.MeshStandardMaterial({color:0xffd9a0,transparent:true,opacity:0.4,
+  emissive:0xff9a3d,emissiveIntensity:1.2,roughness:0.2,metalness:0,depthWrite:false});
  src.traverse(o=>{if(o.isMesh){o.material=mat;o.castShadow=false;}});
  return src;
 }
