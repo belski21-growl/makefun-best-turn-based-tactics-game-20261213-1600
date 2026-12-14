@@ -64,7 +64,7 @@ export function facade(seed,base='#4a3b2a',warm=true){
 export function asphalt(seed){
  const rnd=seeded(seed);
  const t=canvas(512,512,(c,w,h)=>{
-  c.fillStyle='#1a2432';c.fillRect(0,0,w,h);
+  c.fillStyle='#26364c';c.fillRect(0,0,w,h);
   for(let i=0;i<5200;i++){c.fillStyle=rnd()>0.5?'rgba(255,255,255,.05)':'rgba(0,0,0,.16)';
    c.fillRect(rnd()*w,rnd()*h,2,2);}
   grime(c,w,h,rnd,20,0.55);cracks(c,w,h,rnd,16,'rgba(5,8,14,.8)');

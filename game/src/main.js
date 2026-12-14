@@ -5,7 +5,7 @@ import {MISSIONS,UPGRADES} from './data.js';
 import {draw,pick,iso} from './render.js';
 import {sfx} from './audio.js';
 // Detailed SVG portraits per specialist: helmet, visor, armor, signature gear.
-function portrait(u){const A=u.color,visor='#37e0ff';
+function portrait(u){const A=u.color,visor='#37e0ff';const SK={vanguard:'#8a5a3c',scout:'#e8b48c',engineer:'#6e4530',marksman:'#d89a6a'}[u.kind],HR={vanguard:'#1c1410',scout:'#c23a6e',engineer:'#14100c',marksman:'#4a3220'}[u.kind],CT={vanguard:'#1f6f78',scout:'#2e8a5a',engineer:'#c26a2a',marksman:'#b89a3a'}[u.kind];
  const gear={vanguard:`<path d="M34 16 L46 21 L44 44 L34 48 Z" fill="#5c5638" stroke="#d8f7ff" stroke-width="1.6"/><circle cx="39" cy="32" r="3.4" fill="#d8f7ff"/>`,
   scout:`<path d="M12 14 A15 15 0 0 1 38 10" fill="none" stroke="${A}" stroke-width="2.4"/><line x1="33" y1="9" x2="43" y2="2" stroke="${A}" stroke-width="2"/><circle cx="44" cy="2" r="2.4" fill="${A}"/>`,
   engineer:`<rect x="2" y="18" width="9" height="26" rx="2" fill="#22303f"/><circle cx="6.5" cy="25" r="2.6" fill="${A}"/><circle cx="6.5" cy="35" r="2.6" fill="${A}"/><circle cx="40" cy="38" r="6" fill="none" stroke="${A}" stroke-width="2"/>`,
@@ -14,7 +14,7 @@ function portrait(u){const A=u.color,visor='#37e0ff';
  <defs><linearGradient id="pg${u.kind}" x1="0" y1="0" x2="0" y2="1">
  <stop offset="0" stop-color="#36445a"/><stop offset="1" stop-color="#060d18"/></linearGradient>
  <linearGradient id="pa${u.kind}" x1="0" y1="0" x2="0" y2="1">
- <stop offset="0" stop-color="#d9c8a8"/><stop offset="1" stop-color="#4a5a72"/></linearGradient></defs>
+ <stop offset="0" stop-color="${CT}"/><stop offset="1" stop-color="#22303f"/></linearGradient></defs>
  <rect width="50" height="50" fill="url(#pg${u.kind})"/>
  <path d="M0 12 H50 M0 25 H50 M0 38 H50 M12 0 V50 M25 0 V50 M38 0 V50" stroke="rgba(126,231,255,.14)"/>
  <circle cx="25" cy="24" r="19" fill="none" stroke="${A}" stroke-opacity=".45"/>
@@ -23,9 +23,9 @@ function portrait(u){const A=u.color,visor='#37e0ff';
  <path d="M15 44 L35 44 L33 50 L17 50 Z" fill="#22303f"/>
  <circle cx="25" cy="39" r="3" fill="#eafcff"/>
  <path d="M4 37 L12 32 L13 43 L6 46 Z" fill="${A}"/><path d="M46 37 L38 32 L37 43 L44 46 Z" fill="${A}"/>
- <path d="M14 21 a11 11 0 0 1 22 0 l-1 10 -20 0 Z" fill="url(#pa${u.kind})"/>
- <path d="M15 22 L36 22 L34 30 L17 30 Z" fill="#071c30"/>
- <rect x="17.5" y="23.6" width="16" height="3.6" rx="1.8" fill="${visor}"/>
+ <ellipse cx="25" cy="22" rx="10" ry="12" fill="${SK}"/><path d="M14 20 a11 11 0 0 1 22 0 l-2 -6 -18 0 Z" fill="${HR}"/><circle cx="25" cy="8" r="4" fill="${HR}"/>
+ <ellipse cx="21" cy="23" rx="1.8" ry="1.2" fill="#9beaff"/><ellipse cx="29" cy="23" rx="1.8" ry="1.2" fill="#9beaff"/>
+ <path d="M21 29 Q25 31 29 29" stroke="#7a4636" fill="none" stroke-width="1.4"/>
  <path d="M14 21 a11 11 0 0 1 22 0" fill="none" stroke="#ffffff" stroke-opacity=".65" stroke-width="1.6"/>
  <path d="M25 10 L25 20 M17 13 L20 21 M33 13 L30 21" stroke="#22303f" stroke-width="1.4"/>
  <path d="M18 30 L32 30 L30 36 L20 36 Z" fill="#2c4258"/>
@@ -254,12 +254,12 @@ function stage(name){
  document.body.className='shot-'+name;
  $('menu').style.display='none';
  if(name==='a'){startMission(0);
-   const pos=[[4,6],[0,8],[7,4],[1,6]];G.units.filter(x=>x.side==='player')
+   const pos=[[4,6],[0,6],[7,5],[2,8]];G.units.filter(x=>x.side==='player')
     .forEach((x,i)=>{x.x=pos[i][0];x.y=pos[i][1];});
-   const epos=[[1,2],[7,1],[4,1],[8,0],[3,0]];
+   const epos=[[0,2],[7,2],[5,1],[8,1],[2,0]];
    G.units.filter(x=>x.side==='enemy').forEach((x,i)=>{if(epos[i]){x.x=epos[i][0];x.y=epos[i][1];}});
    const u=G.units[3];G.sel=u;G.mode='attack';
-   G.hover={x:3,y:0};computeIntents();log('Marksman lines up the COMMANDER — preview is exact.');}
+   G.hover={x:2,y:0};computeIntents();log('Marksman lines up the COMMANDER — preview is exact.');}
  if(name==='b'){startMission(1);
    const pos=[[1,7],[0,5],[4,5],[7,7]];G.units.filter(x=>x.side==='player').forEach((x,i)=>{x.x=pos[i][0];x.y=pos[i][1];});
    const epos=[[1,2],[7,2],[4,2],[8,0],[4,1]];G.units.filter(x=>x.side==='enemy').forEach((x,i)=>{if(epos[i]){x.x=epos[i][0];x.y=epos[i][1];}});
@@ -271,8 +271,8 @@ function stage(name){
    log('REDIRECT: MALACH turns on GORGON. Their network, our weapon.');
    banner('SIGNAL HIJACKED','MALACH → GORGON · REDIRECT');}
  if(name==='c'){startMission(2);
-   const pos=[[6,7],[3,5],[8,6],[1,8]];G.units.filter(x=>x.side==='player').forEach((x,i)=>{x.x=pos[i][0];x.y=pos[i][1];});
-   const epos=[[2,1],[6,1],[4,2],[8,0],[3,0]];G.units.filter(x=>x.side==='enemy').forEach((x,i)=>{if(epos[i]){x.x=epos[i][0];x.y=epos[i][1];}});
+   const pos=[[6,7],[3,5],[8,5],[0,8]];G.units.filter(x=>x.side==='player').forEach((x,i)=>{x.x=pos[i][0];x.y=pos[i][1];});
+   const epos=[[1,1],[6,1],[4,2],[8,0],[2,0]];G.units.filter(x=>x.side==='enemy').forEach((x,i)=>{if(epos[i]){x.x=epos[i][0];x.y=epos[i][1];}});
    const sc=G.units[1];G.sel=sc;G.mode='echo';G.charge=2;
    G.lastPath[sc.uid]=[{x:3,y:8},{x:3,y:7},{x:3,y:6},{x:3,y:5}];
    G.echoes.push({x:5,y:6,turns:2,of:'JUNO · SCOUT'},{x:2,y:4,turns:1,of:'JUNO · SCOUT'});
@@ -280,9 +280,9 @@ function stage(name){
    log('TEMPORAL ECHO: every hostile intent now hunts a ghost.');
    banner('TEMPORAL ECHO','DECOY DEPLOYED · FIRE DRAWN');}
  if(name==='d'){startMission(3);
-   const pos=[[3,7],[1,6],[6,7],[8,8]];G.units.filter(x=>x.side==='player').forEach((x,i)=>{x.x=pos[i][0];x.y=pos[i][1];});
+   const pos=[[2,6],[0,5],[6,6],[8,7]];G.units.filter(x=>x.side==='player').forEach((x,i)=>{x.x=pos[i][0];x.y=pos[i][1];});
    G.bossPhase=3;const core=G.units.find(x=>x.kind==='core');core.hp=34;core.x=4;core.y=0;
-   const cmd2=G.units.find(x=>x.kind==='commander');if(cmd2){cmd2.x=7;cmd2.y=2;}
+   const cmd2=G.units.find(x=>x.kind==='commander');if(cmd2){cmd2.x=7;cmd2.y=1;}
    G.sel=G.units[0];G.mode='attack';G.hover={x:4,y:0};
    fx('beam',3,7,4,0,'#ffd166');fx('beam',8,8,4,0,'#37e0ff');fx('boom',4,0,4,0,'#ff3d7e');
    computeIntents();

@@ -24,14 +24,14 @@ export function drawLabels(c,W,H,camera,G,V){
  const sorted=[...G.units].filter(u=>u.hp>0).sort((a,b)=>(a.x+a.y)-(b.x+b.y));
  const placed=[];
  sorted.forEach((u,ui)=>{
-  const headY=u.kind==='core'?3.4:u.kind==='commander'?2.95:u.side==='player'?2.55:2.5;
+  const headY=u.kind==='core'?3.25:u.kind==='commander'?2.8:u.side==='player'?2.38:2.34;
   const p=project(V(u.x,u.y,headY),camera,W,H);if(p.behind)return;
   for(let guard=0;guard<8;guard++){
-   const hit=placed.find(q=>Math.abs(q.x-p.x)<104&&Math.abs(q.y-p.y)<34);
-   if(!hit)break;p.y=hit.y-36;}
+   const hit=placed.find(q=>Math.abs(q.x-p.x)<98&&Math.abs(q.y-p.y)<31);
+   if(!hit)break;p.y=hit.y-33;}
   placed.push({x:p.x,y:p.y});
   pill(c,p.x,p.y,u.name,u.side==='player'?'#7ee7ff':'#ff8a7a',
-   u.side==='player'?'rgba(6,32,48,.92)':'rgba(48,12,8,.92)','800 11.5px '+COND);
+   u.side==='player'?'rgba(6,32,48,.92)':'rgba(48,12,8,.92)','800 11px '+COND);
   const seg=10,on=Math.round(Math.max(0,u.hp/u.maxhp)*seg),w=seg*7;
   for(let i=0;i<seg;i++){c.fillStyle=i<on?(u.side==='player'?'#7ee7ff':'#ff4a3d'):'rgba(24,40,56,.92)';
    c.fillRect(p.x-w/2+i*7,p.y+14,5.5,5);}

@@ -1,350 +1,316 @@
-// 3D unit builders: layered-armor specialists, detailed machine foes,
-// NEXUS CORE. Human proportions, many parts, distinct silhouettes.
+// 3D units: cyber-human specialists (skin, hair, clothes, partial armor)
+// and four unmistakable machine foes. Rounded anatomy, no box mannequins.
 import * as THREE from '../vendor/three.module.min.js';
 
-const M=(c,r=0.5,m=0.75,e=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,
+const M=(c,r=0.55,m=0.35,e=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,
  emissive:e?c:0x000000,emissiveIntensity:e});
 const glow=(c,i=1.8)=>new THREE.MeshStandardMaterial({color:c,roughness:0.25,metalness:0.1,
  emissive:c,emissiveIntensity:i});
 function mesh(geo,mat,x=0,y=0,z=0){const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);
  o.castShadow=true;o.receiveShadow=true;return o;}
 const box=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
-const cyl=(r0,r1,h,s=16)=>new THREE.CylinderGeometry(r0,r1,h,s);
-const sph=(r,s=20)=>new THREE.SphereGeometry(r,s,Math.max(12,s-6));
-const cap=(r,l)=>new THREE.CapsuleGeometry(r,l,6,14);
-function limb(mat,r,len,x,y,z,rz=0,rx=0){const o=mesh(cap(r,len),mat,x,y,z);o.rotation.z=rz;o.rotation.x=rx;return o;}
-function plate(mat,w,h,d,x,y,z,rx=0,ry=0,rz=0){const o=mesh(box(w,h,d),mat,x,y,z);
- o.rotation.set(rx,ry,rz);return o;}
-// limb segment between two joints: dynamic poses, not stiff standing
+const cyl=(r0,r1,h,s=18)=>new THREE.CylinderGeometry(r0,r1,h,s);
+const sph=(r,s=22)=>new THREE.SphereGeometry(r,s,Math.max(14,s-6));
+const cap=(r,l)=>new THREE.CapsuleGeometry(r,l,6,16);
+const cone=(r,h,s=18)=>new THREE.ConeGeometry(r,h,s);
+const tor=(r,t)=>new THREE.TorusGeometry(r,t,10,36);
+// ellipsoid: the workhorse for heads, shoulders, hips, armor shells
+function ell(mat,rx,ry,rz,x,y,z,rxn=0,ry2=0,rzn=0){
+ const o=mesh(sph(1,24),mat,x,y,z);o.scale.set(rx,ry,rz);o.rotation.set(rxn,ry2,rzn);return o;}
+// limb segment between two joints
 function seg(mat,r,a,b){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b);
- const d=B.clone().sub(A),o=mesh(cap(r,Math.max(0.02,d.length()-r*1.2)),mat);
+ const d=B.clone().sub(A),o=mesh(cap(r,Math.max(0.02,d.length()-r*1.1)),mat);
  o.position.copy(A.clone().lerp(B,0.5));
  o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return o;}
-// detailed long gun: receiver, barrel, muzzle brake, mag, stock, sight, glow strip
+// curved armor shell: partial cylinder wrapping the torso/limb
+function shell(mat,r,h,x,y,z,arc=2.1,tilt=0){
+ const o=mesh(new THREE.CylinderGeometry(r,r*0.88,h,20,1,true,-arc/2+Math.PI/2,arc),
+  new THREE.MeshStandardMaterial({color:mat.color,roughness:0.32,metalness:0.78,
+   emissive:mat.emissive,emissiveIntensity:mat.emissiveIntensity,side:THREE.DoubleSide}),x,y,z);
+ o.rotation.x=tilt;return o;}
 function gun(dark,accM,trim,len=1.05){
  const g=new THREE.Group();
- g.add(plate(dark,0.11,0.17,len*0.52,0,0,0));
- g.add(plate(accM,0.13,0.07,len*0.4,0,0.1,0.02));
- const bar=mesh(cyl(0.032,0.032,len*0.52,10),dark,0,0.035,len*0.48);bar.rotation.x=Math.PI/2;g.add(bar);
- g.add(plate(dark,0.09,0.11,0.16,0,0.035,len*0.74));
- g.add(plate(trim,0.1,0.035,0.05,0,0.035,len*0.82));
- g.add(plate(dark,0.07,0.24,0.11,0,-0.18,0.08,0.35));            // magazine
- g.add(plate(dark,0.08,0.13,0.3,0,-0.02,-len*0.38,0.12));        // stock
- g.add(plate(dark,0.06,0.16,0.08,0,-0.16,-len*0.12,0.5));        // grip
- const sc=mesh(cyl(0.042,0.042,0.24,10),dark,0,0.19,0.05);sc.rotation.x=Math.PI/2;g.add(sc);
- g.add(mesh(sph(0.036),glow(0xffe3b3,2.2),0,0.19,0.18));
- g.add(plate(trim,0.125,0.03,len*0.34,0,-0.045,0.04));           // side glow strip
- for(let i=0;i<4;i++)g.add(plate(accM,0.125,0.025,0.045,0,0.02,-len*0.16+i*0.09)); // rail teeth
+ const body=mesh(cap(0.075,len*0.42),dark,0,0,0);body.rotation.x=Math.PI/2;body.scale.x=0.72;g.add(body);
+ g.add(ell(accM,0.07,0.05,len*0.2,0,0.09,0.02));
+ const bar=mesh(cyl(0.028,0.028,len*0.55,12),dark,0,0.03,len*0.5);bar.rotation.x=Math.PI/2;g.add(bar);
+ const muz=mesh(cyl(0.05,0.04,0.14,12),dark,0,0.03,len*0.76);muz.rotation.x=Math.PI/2;g.add(muz);
+ g.add(ell(trim,0.045,0.045,0.03,0,0.03,len*0.84));
+ const mag=mesh(cap(0.045,0.14),dark,0,-0.16,0.1);mag.rotation.x=0.35;g.add(mag);
+ const stock=mesh(cap(0.055,len*0.24),dark,0,-0.03,-len*0.36);stock.rotation.x=Math.PI/2-0.14;g.add(stock);
+ const grip=mesh(cap(0.04,0.1),dark,0,-0.15,-len*0.1);grip.rotation.x=0.5;g.add(grip);
+ const sc=mesh(cyl(0.04,0.04,0.24,12),dark,0,0.17,0.05);sc.rotation.x=Math.PI/2;g.add(sc);
+ g.add(ell(glow(0xffe3b3,2.2),0.034,0.034,0.02,0,0.17,0.18));
+ g.add(ell(trim,0.012,0.03,len*0.17,0.055,-0.03,0.04));
+ g.add(ell(trim,0.012,0.03,len*0.17,-0.055,-0.03,0.04));
  return g;}
 
-// ---- specialist: layered armor, ~1.7 units tall ----
+// ---- cyber-human specialists: face, hair, clothes, partial armor ----
+const LOOK={
+ vanguard:{skin:0x8a5a3c,hair:0x1c1410,coat:0x1f6f78,pants:0x8a6f4d,armor:0xd8e4ee,acc:0x37c8e8,style:'bun'},
+ scout:{skin:0xe8b48c,hair:0xc23a6e,coat:0x2e8a5a,pants:0x2c3444,armor:0xf0e6d2,acc:0x52ffb8,style:'mohawk'},
+ engineer:{skin:0x6e4530,hair:0x14100c,coat:0xc26a2a,pants:0x3a4a5e,armor:0xe8dcc2,acc:0xffb347,style:'curls'},
+ marksman:{skin:0xd89a6a,hair:0x4a3220,coat:0xb89a3a,pants:0x4e4234,armor:0xd2dce8,acc:0xffd166,style:'cap'}};
 function humanoid(u){
- const g=new THREE.Group();
- const acc=new THREE.Color(u.color),visor=u.kind==='scout'?0x52ffb8:0x7ee7ff;
- const FABRIC={vanguard:0x3d4a3a,scout:0x1e4a4e,engineer:0x4a3a2a,marksman:0x3a4030}[u.kind];
- const armor=M(0xa9c0d2,0.34,0.82),armor2=M(acc.clone(),0.34,0.8),
-  dark=M(FABRIC,0.88,0.12),joint=M(0x141c26,0.62,0.55),accM=M(acc.clone().lerp(new THREE.Color(0x223344),0.18),0.38,0.8),
-  ceramic=M(0x748ca2,0.42,0.7),visorM=glow(visor,3.4),trim=glow(acc.getHex(),1.1);
- const bulk=u.kind==='vanguard'?1.34:u.kind==='scout'?0.88:u.kind==='marksman'?0.94:1.05;
- // dynamic pose per specialist: hip height, torso lean, joint chains
+ const L=LOOK[u.kind],g=new THREE.Group();
+ const skin=M(L.skin,0.72,0.02),hair=M(L.hair,0.85,0.02),
+  coat=M(L.coat,0.82,0.05),coatD=M(new THREE.Color(L.coat).multiplyScalar(0.62),0.85,0.05),
+  pants=M(L.pants,0.88,0.04),armor=M(L.armor,0.3,0.8),accM=M(L.acc,0.36,0.72,0.25),
+  dark=M(0x1c2430,0.6,0.5),boot=M(0x2a2118,0.7,0.2),trim=glow(L.acc,1.5);
+ const bulk=u.kind==='vanguard'?1.14:u.kind==='scout'?0.82:u.kind==='marksman'?0.88:0.97;
  const POSE={
-  vanguard:{hip:0.74,lean:0.07,legs:[[[-0.2,0.74,0],[-0.3,0.42,0.16],[-0.32,0.08,0.02]],
-    [[0.2,0.74,0],[0.3,0.42,0.1],[0.34,0.08,-0.14]]],
-   arms:[[[-0.46,1.4,0.04],[-0.58,1.05,0.22],[-0.46,0.86,0.4]],
-    [[0.46,1.4,0.04],[0.6,1.08,0.18],[0.5,0.9,0.48]]]},
-  scout:{hip:0.68,lean:0.2,legs:[[[-0.15,0.68,0],[-0.24,0.4,0.3],[-0.2,0.07,0.42]],
-    [[0.15,0.68,0],[0.22,0.44,-0.3],[0.3,0.1,-0.58]]],
-   arms:[[[-0.36,1.4,0.06],[-0.44,1.12,0.3],[-0.2,1.02,0.58]],
-    [[0.36,1.4,0.06],[0.5,1.16,0.22],[0.3,1.06,0.42]]]},
-  engineer:{hip:0.76,lean:0.09,legs:[[[-0.17,0.76,0],[-0.26,0.44,0.2],[-0.24,0.07,0.34]],
-    [[0.17,0.76,0],[0.24,0.44,-0.12],[0.28,0.07,-0.3]]],
-   arms:[[[-0.4,1.4,0.04],[-0.54,1.1,0.14],[-0.44,0.92,0.42]],
-    [[0.4,1.4,0.04],[0.58,1.18,0.3],[0.54,1.02,0.62]]]},
-  marksman:{hip:0.62,lean:0.15,legs:[[[-0.17,0.62,0],[-0.28,0.38,0.34],[-0.26,0.07,0.4]],
-    [[0.17,0.62,0],[0.26,0.16,-0.06],[0.3,0.07,-0.5]]],
-   arms:[[[-0.4,1.4,0.06],[-0.42,1.08,0.36],[-0.08,1.14,0.72]],
-    [[0.4,1.4,0.06],[0.56,1.12,0.2],[0.34,1.16,0.4]]]}}[u.kind];
- for(const leg of POSE.legs){ // thigh, knee light, shin plate, boot along the pose
-  g.add(seg(dark,0.095*bulk,leg[0],leg[1]));g.add(seg(armor2,0.085*bulk,leg[1],leg[2]));
-  const mid=[(leg[0][0]+leg[1][0])/2,(leg[0][1]+leg[1][1])/2,(leg[0][2]+leg[1][2])/2+0.07];
-  const tp=plate(armor,0.2*bulk,0.34,0.09,...mid);tp.lookAt(mid[0],mid[1],mid[2]+1);
-  tp.rotation.x+=Math.atan2(leg[0][2]-leg[1][2],leg[0][1]-leg[1][1]);g.add(tp);
-  g.add(mesh(sph(0.09*bulk),accM,...leg[1]));
-  const sm=[(leg[1][0]+leg[2][0])/2,(leg[1][1]+leg[2][1])/2,(leg[1][2]+leg[2][2])/2+0.06];
-  g.add(plate(trim,0.045,0.26,0.03,...sm));
-  g.add(plate(dark,0.2*bulk,0.1,0.38,leg[2][0],0.05,leg[2][2]+0.07));
-  g.add(plate(accM,0.2*bulk,0.05,0.12,leg[2][0],0.1,leg[2][2]+0.22));
- }
- g.add(plate(dark,0.42*bulk,0.22,0.3,0,POSE.hip+0.04,POSE.lean*0.4)); // pelvis
- g.add(plate(accM,0.3*bulk,0.09,0.06,0,POSE.hip+0.06,0.16+POSE.lean*0.4));
- for(const s of[-1,1])g.add(plate(armor2,0.09,0.2,0.24,s*0.24*bulk,POSE.hip-0.02,0.02,0,0,s*0.18)); // hip skirts
- const U=new THREE.Group();U.position.set(0,POSE.hip-0.8,POSE.lean);U.rotation.x=POSE.lean*0.55;g.add(U);
- const chest=mesh(cyl(0.24*bulk,0.16*bulk,0.56,10),armor,0,1.16,0);chest.scale.z=0.74;U.add(chest);
- U.add(plate(accM,0.46*bulk,0.38,0.1,0,1.22,0.16,-0.1));              // chest plate
- for(const dx of[-0.13,0.13])U.add(plate(dark,0.035,0.3,0.03,dx*bulk,1.22,0.215,-0.1)); // panel lines
- for(let ri=0;ri<3;ri++)U.add(plate(ri%2?ceramic:armor,0.42*bulk,0.11,0.05,0,1.34-ri*0.13,0.2,-0.1)); // segmented chest rows
- for(let ri=0;ri<2;ri++)U.add(plate(dark,0.34*bulk,0.09,0.06,0,0.9-ri*0.11,0.15,-0.05)); // fabric abdomen
- U.add(plate(trim,0.4*bulk,0.04,0.03,0,1.05,0.21,-0.08));             // decal stripe
- U.add(plate(armor2,0.4*bulk,0.14,0.09,0,0.98,0.16,-0.06));
- U.add(mesh(sph(0.075),glow(0xffc266,2.4),0,1.24,0.23));
- const coreRing=mesh(new THREE.TorusGeometry(0.11,0.018,8,24),trim,0,1.24,0.23);U.add(coreRing);
- U.add(plate(trim,0.3*bulk,0.035,0.03,0,1.38,0.2));
- for(let i=0;i<3;i++)U.add(plate(dark,0.3*bulk,0.03,0.04,0,1.06+i*0.13,-0.21)); // back vents
- POSE.arms.forEach((arm,i)=>{const s=i?1:-1; // pauldrons, posed arms, gauntlets
-  U.add(plate(armor,0.32*bulk,0.14,0.42,s*0.4*bulk,1.52,0,0,0,s*-0.22));
-  U.add(plate(accM,0.3*bulk,0.12,0.38,s*0.43*bulk,1.4,0,0,0,s*-0.3));
-  U.add(plate(ceramic,0.22*bulk,0.09,0.3,s*0.44*bulk,1.3,0,0,0,s*-0.38));
-  U.add(plate(trim,0.22*bulk,0.04,0.26,s*0.4*bulk,1.34,0));
-  U.add(plate(dark,0.05,0.16,0.2,s*0.52*bulk,1.42,0));               // pauldron decal
-  U.add(seg(dark,0.082*bulk,arm[0],arm[1]));U.add(seg(armor2,0.088*bulk,arm[1],arm[2]));
-  U.add(mesh(sph(0.085),joint,...arm[1]));
-  U.add(plate(accM,0.15,0.16,0.18,...arm[2]));                        // gauntlet
- });
- // helmet: dome, brow, face plate, visor, jaw, crest, side pods
- const helm=mesh(cyl(0.15,0.21,0.34,10),armor2,0,1.68,0);helm.scale.z=1.12;U.add(helm);U.add(plate(ceramic,0.3,0.07,0.34,0,1.86,0));
- U.add(plate(dark,0.34,0.05,0.3,0,1.8,0.02)); // helmet brim plate
- U.add(plate(trim,0.3,0.025,0.03,0,1.6,0.22)); // visor lower light line
- U.add(plate(dark,0.3,0.09,0.1,0,1.74,0.13,-0.15));
- U.add(plate(M(0xb98a68,0.75,0.05),0.24,0.2,0.09,0,1.58,0.15)); // skin face, human not robot
- U.add(plate(visorM,0.25,0.06,0.035,0,1.66,0.21));
- U.add(plate(armor2,0.2,0.09,0.08,0,1.47,0.15));
- U.add(plate(accM,0.055,0.14,0.34,0,1.86,-0.02));
- for(const s of[-1,1])U.add(mesh(cyl(0.055,0.055,0.07),accM,s*0.19,1.62,0)).children;
- for(const s of[-1,1]){const pod=mesh(cyl(0.055,0.055,0.08),accM,s*0.19,1.62,0);
-  pod.rotation.z=Math.PI/2;U.add(pod);}
- U.add(mesh(cyl(0.1,0.12,0.13),joint,0,1.44,0));
- if(u.kind==='vanguard'){
-  const sh=plate(M(0x2a4a66,0.42,0.75,0.18),0.4,0.68,0.07,-0.4,0.82,0.36,0,0.25);
-  U.add(sh);U.add(plate(glow(0x54c8ff,1.1),0.42,0.06,0.09,-0.4,1.18,0.36,0,0.25));
-  U.add(plate(glow(0x54c8ff,0.9),0.06,0.58,0.09,-0.4,0.82,0.38,0,0.25));
-  U.add(mesh(sph(0.1),glow(0xffe3b3,2),-0.46,0.88,0.44));
-  const vg=gun(dark,accM,trim,0.85);vg.position.set(0.5,0.92,0.5);vg.rotation.x=-0.04;U.add(vg);
-  U.add(plate(trim,0.42,0.05,0.1,-0.4,0.5,0.38,0,0.25)); // shield bottom trim
- }
- if(u.kind==='scout'){
-  const ant=mesh(cyl(0.013,0.013,0.55),dark,0.17,2.0,-0.05);ant.rotation.z=-0.25;U.add(ant);
-  U.add(mesh(sph(0.045),glow(0xd8b36a,2.2),0.24,2.26,-0.05));
-  U.add(plate(dark,0.32,0.46,0.15,0,1.2,-0.26));
-  U.add(plate(glow(0xd8b36a,1.3),0.2,0.06,0.04,0,1.34,-0.35));
-  const car=gun(dark,accM,glow(0xd8b36a,1.6),0.95);car.position.set(0.05,1.04,0.52);car.rotation.y=0.06;U.add(car);
- }
- if(u.kind==='engineer'){
-  U.add(plate(dark,0.46,0.62,0.22,0,1.22,-0.29));
-  U.add(plate(armor2,0.38,0.2,0.06,0,1.42,-0.41));
-  for(const dy of[-0.16,0.1])U.add(mesh(sph(0.06),glow(0xd8b36a,2.2),0,1.22+dy,-0.42));
-  const ring=mesh(new THREE.TorusGeometry(0.2,0.03,10,32),glow(0xd8b36a,2.2),0.54,1.02,0.66);
-  ring.rotation.x=1.1;U.add(ring);
-  const ring2=mesh(new THREE.TorusGeometry(0.13,0.022,10,28),glow(0xffe3b3,1.9),0.54,1.02,0.66);
-  ring2.rotation.x=1.1;ring2.rotation.y=0.7;U.add(ring2);
-  const ep=gun(dark,accM,trim,0.62);ep.position.set(-0.44,0.94,0.48);U.add(ep);
- }
- if(u.kind==='marksman'){
-  const rifle=gun(dark,accM,glow(0xffd166,1.8),1.5);rifle.position.set(0.12,1.16,0.58);
-  rifle.rotation.x=-0.02;U.add(rifle);
-  for(const s of[-1,1]){const bip=mesh(cyl(0.016,0.016,0.42,6),dark,0.12+s*0.12,0.86,1.12);
-   bip.rotation.z=s*0.42;U.add(bip);} // bipod legs
-  U.add(plate(M(0x8a7a58,0.65,0.4),0.38,0.44,0.14,0,1.18,-0.26));
-  U.add(plate(glow(0xffd166,1.4),0.24,0.05,0.04,0,1.32,-0.34));
- }
- // class helmet identity: hood / sensor band / optic / jaw guard
- if(u.kind==='scout'){const hood=mesh(sph(0.24),dark,0,1.7,-0.04);hood.scale.set(1,1.05,1);U.add(hood);
-  U.add(plate(joint,0.26,0.14,0.08,0,1.52,0.16)); // mask
-  U.add(mesh(cyl(0.05,0.05,0.1),accM,0.16,1.72,0.14));} // sensor pod
- if(u.kind==='engineer'){U.add(plate(accM,0.38,0.07,0.34,0,1.78,0)); // sensor band
-  for(const dx of[-0.12,0,0.12])U.add(mesh(sph(0.035),visorM,dx,1.78,0.18));
-  const cable=mesh(new THREE.TorusGeometry(0.22,0.025,8,24),joint,0.3,1.3,-0.2);
-  cable.rotation.y=0.8;U.add(cable);} // backpack cable loop
- if(u.kind==='marksman'){const optic=mesh(cyl(0.055,0.065,0.16),joint,0.11,1.68,0.24);
-  optic.rotation.x=Math.PI/2;U.add(optic); // monocle optic
-  U.add(mesh(sph(0.04),glow(0xffd166,2.6),0.11,1.68,0.33));
-  U.add(plate(dark,0.3,0.16,0.06,0,1.84,-0.08,0.3));} // hood flap
- if(u.kind==='vanguard'){U.add(plate(ceramic,0.34,0.16,0.12,0,1.46,0.14)); // heavy jaw guard
-  for(const sd of[-1,1])U.add(plate(armor2,0.08,0.3,0.3,sd*0.24,1.6,0));} // cheek guards
- // layered leg armor: thigh ceramic, knee disc, shin guard, toe cap
+  vanguard:{hip:0.78,lean:0.06,legs:[[[-0.17,0.78,0],[-0.28,0.44,0.17],[-0.3,0.09,0.03]],
+    [[0.17,0.78,0],[0.28,0.44,0.1],[0.32,0.09,-0.15]]],
+   arms:[[[-0.4,1.42,0.04],[-0.54,1.08,0.24],[-0.42,0.9,0.42]],
+    [[0.4,1.42,0.04],[0.56,1.1,0.2],[0.48,0.94,0.5]]]},
+  scout:{hip:0.7,lean:0.2,legs:[[[-0.13,0.7,0],[-0.22,0.42,0.31],[-0.18,0.08,0.44]],
+    [[0.13,0.7,0],[0.2,0.46,-0.3],[0.28,0.1,-0.56]]],
+   arms:[[[-0.31,1.4,0.06],[-0.4,1.13,0.31],[-0.17,1.04,0.58]],
+    [[0.31,1.4,0.06],[0.46,1.17,0.23],[0.27,1.08,0.44]]]},
+  engineer:{hip:0.79,lean:0.09,legs:[[[-0.15,0.79,0],[-0.24,0.46,0.21],[-0.22,0.08,0.35]],
+    [[0.15,0.79,0],[0.22,0.46,-0.12],[0.26,0.08,-0.3]]],
+   arms:[[[-0.35,1.42,0.04],[-0.5,1.12,0.15],[-0.4,0.95,0.44]],
+    [[0.35,1.42,0.04],[0.54,1.2,0.31],[0.52,1.05,0.64]]]},
+  marksman:{hip:0.64,lean:0.15,legs:[[[-0.15,0.64,0],[-0.26,0.4,0.35],[-0.24,0.08,0.42]],
+    [[0.15,0.64,0],[0.24,0.18,-0.05],[0.28,0.08,-0.48]]],
+   arms:[[[-0.35,1.4,0.06],[-0.38,1.1,0.37],[-0.06,1.16,0.72]],
+    [[0.35,1.4,0.06],[0.52,1.14,0.21],[0.32,1.18,0.42]]]}}[u.kind];
+ // legs: cloth thighs/shins, rounded knee armor, boots with toe caps
  for(const leg of POSE.legs){
-  const kd=mesh(cyl(0.11*bulk,0.11*bulk,0.06,14),ceramic,leg[1][0],leg[1][1],leg[1][2]+0.1);
-  kd.rotation.x=Math.PI/2;g.add(kd);
-  g.add(plate(ceramic,0.17*bulk,0.3,0.06,(leg[1][0]+leg[2][0])/2,(leg[1][1]+leg[2][1])/2,(leg[1][2]+leg[2][2])/2+0.11));
-  g.add(plate(joint,0.21*bulk,0.07,0.16,leg[2][0],0.045,leg[2][2]+0.3));} // boot toe cap
- // forearm guards + glove cuffs along posed arms
- for(const arm of POSE.arms){
-  g.add(seg(ceramic,0.1*bulk,arm[1],[(arm[1][0]+arm[2][0])/2,(arm[1][1]+arm[2][1])/2,(arm[1][2]+arm[2][2])/2]));
-  g.add(mesh(sph(0.075),joint,...arm[2]));}
- // shared hero detail: backpack antenna, holster, chest light strips, elbow pads
- U.add(plate(dark,0.34*bulk,0.5,0.16,0,1.18,-0.3));
- const ant2=mesh(cyl(0.012,0.012,0.62),dark,-0.24*bulk,1.85,-0.3);ant2.rotation.z=0.18;U.add(ant2);
- U.add(mesh(sph(0.04),glow(0xd8b36a,2.2),-0.3*bulk,2.16,-0.3));
- U.add(plate(dark,0.13,0.3,0.09,0.3*bulk,0.62,0.1,0.15)); // thigh holster
- U.add(plate(trim,0.05,0.2,0.04,-0.2*bulk,1.3,0.22));U.add(plate(trim,0.05,0.2,0.04,0.2*bulk,1.3,0.22));
- for(const arm of POSE.arms)U.add(mesh(sph(0.1*bulk),accM,...arm[1])); // elbow pads
- for(let i=0;i<3;i++)U.add(plate(dark,0.11,0.15,0.07,-0.16+i*0.16,0.9,0.2)); // chest rig pouches
- U.add(mesh(sph(0.045),glow(0xfff2c9,2.4),-0.42*bulk,1.52,0.14)); // shoulder lamp
- U.add(plate(dark,0.4*bulk,0.06,0.3,0,0.86,0.02)); // utility belt
+  g.add(seg(pants,0.105*bulk,leg[0],leg[1]));
+  g.add(seg(pants,0.082*bulk,leg[1],leg[2]));
+  g.add(ell(armor,0.1*bulk,0.11*bulk,0.07,leg[1][0],leg[1][1],leg[1][2]+0.07));
+  g.add(ell(trim,0.035,0.035,0.02,leg[1][0],leg[1][1],leg[1][2]+0.14));
+  g.add(ell(boot,0.09*bulk,0.06,0.19,leg[2][0],0.055,leg[2][2]+0.07));
+  g.add(ell(accM,0.085*bulk,0.035,0.07,leg[2][0],0.09,leg[2][2]+0.2));
+  // shin guard shell on the front leg only: partial armor, cloth shows
+  g.add(shell(armor,0.1*bulk,0.3,(leg[1][0]+leg[2][0])/2,(leg[1][1]+leg[2][1])/2,
+   (leg[1][2]+leg[2][2])/2+0.015,1.7));
+ }
+ // hips + belt + coat skirt (cloth, flared lathe)
+ g.add(ell(pants,0.21*bulk,0.15,0.16,0,POSE.hip+0.05,POSE.lean*0.4));
+ const skirtPts=[new THREE.Vector2(0.17*bulk,0.24),new THREE.Vector2(0.23*bulk,0.1),
+  new THREE.Vector2(0.29*bulk,-0.12),new THREE.Vector2(0.31*bulk,-0.2)];
+ const skirt=mesh(new THREE.LatheGeometry(skirtPts,22),coatD,0,POSE.hip+0.02,POSE.lean*0.4);
+ skirt.scale.z=0.78;g.add(skirt);
+ const belt=mesh(tor(0.2*bulk,0.035),dark,0,POSE.hip+0.16,POSE.lean*0.4);
+ belt.rotation.x=Math.PI/2;belt.scale.set(1,0.78,1);g.add(belt);
+ g.add(ell(trim,0.05,0.04,0.02,0,POSE.hip+0.16,0.17));
+ for(const s of[-1,1])g.add(ell(coatD,0.07,0.11,0.05,s*0.2*bulk,POSE.hip+0.02,0.1)); // pouches
+ const U=new THREE.Group();U.position.set(0,POSE.hip-0.8,POSE.lean);U.rotation.x=POSE.lean*0.55;g.add(U);
+ // torso: cloth coat (lathe, tapered waist to chest), open front shows shirt
+ const torsoPts=[new THREE.Vector2(0.145*bulk,0.78),new THREE.Vector2(0.175*bulk,0.95),
+  new THREE.Vector2(0.21*bulk,1.18),new THREE.Vector2(0.2*bulk,1.36),new THREE.Vector2(0.13*bulk,1.48)];
+ const torso=mesh(new THREE.LatheGeometry(torsoPts,24),coat,0,0,0);torso.scale.z=0.76;U.add(torso);
+ U.add(ell(M(0xf2ead8,0.85,0.02),0.11*bulk,0.24,0.07,0,1.16,0.1)); // shirt front
+ // partial armor: curved chest vest shell + collar ring + core light
+ U.add(shell(armor,0.225*bulk,0.34,0,1.24,0,2.3,-0.06));
+ U.add(shell(accM,0.23*bulk,0.09,0,1.08,0,2.3,-0.06));
+ const collar=mesh(tor(0.14*bulk,0.04),coatD,0,1.46,0);collar.rotation.x=Math.PI/2;U.add(collar);
+ U.add(ell(glow(0xfff2c9,2.4),0.045,0.045,0.03,0,1.28,0.19));
+ const coreRing=mesh(tor(0.07,0.014),trim,0,1.28,0.19);U.add(coreRing);
+ // diagonal sash in class color, cloth over armor
+ const sash=mesh(cap(0.045,0.42),accM,0,1.22,0.17);sash.rotation.z=0.72;sash.scale.z=0.45;U.add(sash);
+ // arms: coat sleeves, skin hands, one armored forearm (cyber prosthetic)
+ POSE.arms.forEach((arm,i)=>{const s=i?1:-1;
+  U.add(ell(armor,0.14*bulk,0.11,0.15,s*0.34*bulk,1.46,0));            // rounded pauldron
+  U.add(ell(accM,0.1*bulk,0.05,0.11,s*0.36*bulk,1.53,0));
+  U.add(seg(coat,0.085*bulk,arm[0],arm[1]));                            // sleeve
+  U.add(ell(coatD,0.09*bulk,0.09*bulk,0.09*bulk,...arm[1]));            // elbow
+  if(i===1){U.add(seg(armor,0.075*bulk,arm[1],arm[2]));                // cyber forearm
+   U.add(ell(trim,0.03,0.09,0.03,(arm[1][0]+arm[2][0])/2,(arm[1][1]+arm[2][1])/2,
+    (arm[1][2]+arm[2][2])/2+0.06));}
+  else U.add(seg(skin,0.062*bulk,arm[1],arm[2]));                       // bare forearm
+  U.add(ell(skin,0.06,0.075,0.065,...arm[2]));                          // hand
+ });
+ // head: skin ellipsoid, nose, eyes with cyber glow, ears, neck
+ U.add(mesh(cyl(0.055,0.07,0.14,14),skin,0,1.5,0));
+ const head=ell(skin,0.125,0.155,0.135,0,1.68,0.01);U.add(head);
+ U.add(ell(skin,0.028,0.045,0.035,0,1.65,0.145));                       // nose
+ for(const s of[-1,1]){
+  U.add(ell(glow(0x9beaff,2.6),0.02,0.014,0.012,s*0.05,1.7,0.13));     // cyber eyes
+  U.add(ell(hair,0.035,0.012,0.012,s*0.05,1.745,0.13));                // brows
+  U.add(ell(skin,0.025,0.04,0.03,s*0.125,1.68,0));                     // ears
+  U.add(ell(glow(L.acc,2),0.014,0.014,0.014,s*0.135,1.62,0.02));       // ear stud light
+ }
+ U.add(ell(M(0x9a5a4a,0.8,0.02),0.035,0.012,0.015,0,1.585,0.135));      // mouth
+ // hair by character: bun / mohawk / curls / cap+beard
+ if(L.style==='bun'){
+  const capTop=ell(hair,0.135,0.11,0.145,0,1.76,-0.025);U.add(capTop);
+  U.add(ell(hair,0.075,0.075,0.075,0,1.88,-0.1));                       // bun
+  const tail=mesh(cap(0.045,0.3),hair,0,1.62,-0.17);tail.rotation.x=0.25;U.add(tail);
+  U.add(ell(trim,0.05,0.02,0.05,0,1.84,-0.06));}                        // hair tie light
+ if(L.style==='mohawk'){
+  for(let i=0;i<5;i++)U.add(ell(hair,0.028,0.11-i*0.012,0.055,0,1.86-Math.abs(i-2)*0.015,-0.1+i*0.055));
+  U.add(ell(hair,0.13,0.07,0.14,0,1.79,-0.03));
+  const shave=ell(skin,0.128,0.1,0.138,0,1.74,0);U.add(shave);
+  U.add(ell(hair,0.02,0.16,0.05,0.1,1.6,-0.08));}                       // side braid
+ if(L.style==='curls'){
+  for(let i=0;i<14;i++){const a=i/14*Math.PI*2;
+   U.add(ell(hair,0.055,0.055,0.055,Math.cos(a)*0.1,1.8+Math.sin(i*2.7)*0.045,Math.sin(a)*0.1-0.02));}
+  U.add(ell(hair,0.13,0.1,0.14,0,1.79,-0.03));}
+ if(L.style==='cap'){
+  const capTop=ell(coatD,0.14,0.08,0.15,0,1.8,0);U.add(capTop);
+  U.add(ell(accM,0.11,0.02,0.09,0,1.76,0.16));                          // cap brim
+  U.add(ell(hair,0.1,0.09,0.06,0,1.56,0.09));                           // beard
+  U.add(ell(hair,0.13,0.08,0.13,0,1.76,-0.05));}
+ // class gear, rounded and readable
+ if(u.kind==='vanguard'){
+  const sh=ell(M(0x2a5a6e,0.35,0.8,0.15),0.24,0.42,0.05,-0.42,0.88,0.38,0,0.3);
+  U.add(sh);U.add(ell(glow(0x54c8ff,1.6),0.05,0.34,0.03,-0.44,0.88,0.44,0,0.3));
+  U.add(ell(glow(0xffe3b3,2.2),0.07,0.07,0.04,-0.46,0.92,0.46));
+  const vg=gun(dark,accM,trim,0.85);vg.position.set(0.48,0.96,0.5);U.add(vg);}
+ if(u.kind==='scout'){
+  const ant=mesh(cyl(0.01,0.01,0.5,8),dark,0.15,2.0,-0.05);ant.rotation.z=-0.25;U.add(ant);
+  U.add(ell(glow(0xffd166,2.4),0.035,0.035,0.035,0.21,2.24,-0.05));
+  U.add(ell(coatD,0.16,0.24,0.09,0,1.2,-0.22));                         // slim pack
+  U.add(ell(trim,0.1,0.03,0.03,0,1.34,-0.3));
+  const car=gun(dark,accM,glow(0xffd166,1.6),0.95);car.position.set(0.03,1.06,0.52);car.rotation.y=0.06;U.add(car);}
+ if(u.kind==='engineer'){
+  U.add(ell(dark,0.2,0.3,0.13,0,1.22,-0.26));                           // rounded backpack
+  for(const dy of[-0.14,0.08])U.add(ell(glow(0xffb347,2.4),0.045,0.045,0.03,0,1.22+dy,-0.39));
+  const ring=mesh(tor(0.19,0.028),glow(0xffb347,2.4),0.52,1.05,0.66);ring.rotation.x=1.1;U.add(ring);
+  const ring2=mesh(tor(0.12,0.02),glow(0xffe3b3,2),0.52,1.05,0.66);
+  ring2.rotation.x=1.1;ring2.rotation.y=0.7;U.add(ring2);
+  const ep=gun(dark,accM,trim,0.62);ep.position.set(-0.42,0.97,0.48);U.add(ep);
+  const gog=mesh(tor(0.11,0.02),accM,0,1.82,0.06);gog.rotation.x=1.25;U.add(gog);} // goggles up
+ if(u.kind==='marksman'){
+  const rifle=gun(dark,accM,glow(0xffd166,1.8),1.5);rifle.position.set(0.1,1.18,0.58);U.add(rifle);
+  for(const s of[-1,1]){const bip=mesh(cyl(0.014,0.014,0.4,8),dark,0.1+s*0.11,0.88,1.1);
+   bip.rotation.z=s*0.42;U.add(bip);}
+  U.add(ell(M(0x8a7a58,0.8,0.1),0.17,0.23,0.08,0,1.18,-0.23));          // canvas pack
+  const optic=mesh(cyl(0.045,0.055,0.14,14),dark,0.09,1.7,0.2);optic.rotation.x=Math.PI/2;U.add(optic);
+  U.add(ell(glow(0xffd166,2.8),0.032,0.032,0.02,0.09,1.7,0.28));}
  return g;
 }
 
-function striker(){
- const g=new THREE.Group(),body=M(0x2c333e,0.3,0.9),dark=M(0x171d26,0.45,0.9),
-  red=M(0x9c2b22,0.36,0.75,0.45);
- const torso=mesh(cyl(0.18,0.34,0.7,10),body,0,0.94,0);torso.rotation.x=0.38;g.add(torso);
- g.add(plate(red,0.4,0.3,0.1,0,1.06,0.2,0.38));
- g.add(mesh(sph(0.19),body,0,1.34,0.22));
- g.add(plate(glow(0xff2e2e,3),0.24,0.06,0.04,0,1.37,0.4));
- g.add(plate(dark,0.2,0.12,0.16,0,1.22,0.34,0.3));
+// ---- foes: four silhouettes you cannot confuse ----
+function striker(){ // lean hunched predator, twin blades, segmented tail
+ const g=new THREE.Group(),body=M(0x3a2e34,0.4,0.85),dark=M(0x1e181e,0.5,0.85),
+  red=M(0xc23a2a,0.34,0.75,0.5);
+ const torso=ell(body,0.24,0.38,0.2,0,0.98,0.05,0.42);g.add(torso);
+ g.add(shell(red,0.26,0.3,0,1.08,0.08,2.2,0.42));
+ g.add(ell(body,0.16,0.17,0.19,0,1.4,0.28));                            // head
+ g.add(ell(glow(0xff2e2e,3.2),0.11,0.025,0.02,0,1.43,0.46));            // eye slit
+ const jaw=ell(dark,0.11,0.07,0.13,0,1.28,0.36,0.3);g.add(jaw);
+ for(let i=0;i<4;i++){const t=mesh(cone(0.018,0.07,8),M(0xf2ead8,0.5,0.2),-0.06+i*0.04,1.24,0.46);
+  t.rotation.x=Math.PI;g.add(t);}                                       // teeth
  for(const s of[-1,1]){
-  g.add(limb(dark,0.065,0.42,s*0.27,0.46,0.1,s*0.38,0.32));
-  g.add(limb(dark,0.065,0.42,s*0.27,0.46,-0.2,s*0.38,-0.32));
-  g.add(plate(body,0.16,0.34,0.2,s*0.34,0.2,0.16,0.3));
-  const blade=plate(red,0.035,0.85,0.18,s*0.52,0.95,0.34,0.7,0,s*0.3);g.add(blade);
-  g.add(plate(glow(0xff8a7a,2),0.02,0.7,0.04,s*0.52,0.98,0.44,0.7,0,s*0.3));
-  const spike=mesh(new THREE.ConeGeometry(0.08,0.46,8),red,s*0.2,1.46,-0.12);
-  spike.rotation.x=-0.6;g.add(spike);
-  const p=mesh(sph(0.17),body,s*0.34,1.24,0.06);p.scale.set(1,0.75,1);g.add(p);
- }
- g.add(mesh(sph(0.1),glow(0xff5a4e,2.6),0,1.0,0.3));
- for(let i=0;i<3;i++){const sp=mesh(new THREE.ConeGeometry(0.06,0.4,7),red,0,1.28-i*0.22,-0.24-i*0.05);
-  sp.rotation.x=-0.9;g.add(sp);} // spine spikes, hunched predator pose
- g.add(plate(dark,0.44,0.07,0.06,0,0.78,0.34,0.38));
- const bigBlade=plate(red,0.05,1.25,0.3,0.72,0.82,0.5,0.85,0,0.45);g.add(bigBlade); // asymmetric mega-blade
- g.add(plate(glow(0xff2e2e,2.4),0.03,1.05,0.06,0.78,0.86,0.62,0.85,0,0.45));
- for(let i=0;i<3;i++){const claw=mesh(new THREE.ConeGeometry(0.045,0.42,7),red,-0.62+i*0.13,0.62,0.52);
-  claw.rotation.x=1.9;g.add(claw);} // claw hand opposite side
- for(let i=0;i<4;i++){const tail=mesh(new THREE.ConeGeometry(0.09-i*0.015,0.34,8),body,0,0.72-i*0.13,-0.42-i*0.26);
+  g.add(seg(dark,0.07,[s*0.16,0.72,0.05],[s*0.3,0.4,0.22]));           // digitigrade legs
+  g.add(seg(dark,0.055,[s*0.3,0.4,0.22],[s*0.32,0.08,0.02]));
+  g.add(ell(red,0.08,0.05,0.16,s*0.32,0.05,0.12));                      // claw foot
+  g.add(ell(body,0.15,0.12,0.15,s*0.3,1.28,0.08));                      // shoulder
+  g.add(seg(dark,0.06,[s*0.34,1.24,0.1],[s*0.52,0.92,0.3]));           // long arms
+  const blade=ell(red,0.025,0.46,0.09,s*0.58,0.66,0.42,0.5,0,s*0.18);g.add(blade);
+  g.add(ell(glow(0xff8a7a,2.2),0.012,0.38,0.02,s*0.6,0.66,0.5,0.5,0,s*0.18));
+  const spike=mesh(cone(0.07,0.44,10),red,s*0.17,1.56,-0.05);spike.rotation.x=-0.6;g.add(spike);}
+ for(let i=0;i<3;i++){const sp=mesh(cone(0.055,0.38,9),red,0,1.34-i*0.24,-0.16-i*0.06);
+  sp.rotation.x=-0.9;g.add(sp);}                                        // spine spikes
+ g.add(ell(glow(0xff5a4e,2.8),0.075,0.075,0.04,0,1.06,0.3));            // chest core
+ for(let i=0;i<4;i++){const tail=mesh(cone(0.085-i*0.014,0.34,10),body,0,0.74-i*0.13,-0.34-i*0.25);
   tail.rotation.x=-1.25;g.add(tail);
-  g.add(mesh(sph(0.04),glow(0xff2e2e,2.2),0,0.78-i*0.13,-0.52-i*0.26));} // segmented tail
- for(let i=0;i<3;i++)g.add(plate(body,0.42-i*0.05,0.11,0.08,0,1.18-i*0.15,0.26-i*0.03,0.38)); // segmented assault chest
- for(const sd of[-1,1]){g.add(plate(red,0.16,0.3,0.2,sd*0.3,0.34,0.24,0.3)); // shin guards
-  const ks=mesh(new THREE.ConeGeometry(0.06,0.3,7),red,sd*0.34,0.52,0.34);ks.rotation.x=1.2;g.add(ks);}
- const cable=mesh(new THREE.TorusGeometry(0.3,0.03,8,24),dark,0.3,1.15,-0.15);
- cable.rotation.y=0.7;g.add(cable);
+  g.add(ell(glow(0xff2e2e,2.2),0.032,0.032,0.032,0,0.8-i*0.13,-0.44-i*0.25));}
  return g;
 }
-function sentinel(){
- const g=new THREE.Group(),body=M(0x3d4654,0.34,0.88),dark=M(0x232b36,0.55,0.8),
-  org=M(0x8f3524,0.4,0.7,0.4);
- g.add(mesh(cyl(0.46,0.56,0.24,10),dark,0,0.13,0));
- g.add(mesh(new THREE.TorusGeometry(0.52,0.04,10,36),org,0,0.26,0)).children;
- const base=mesh(new THREE.TorusGeometry(0.52,0.04,10,36),org,0,0.26,0);
- base.rotation.x=Math.PI/2;g.add(base);
- for(let i=0;i<4;i++){const a=i*Math.PI/2+0.4;
-  g.add(limb(dark,0.075,0.32,Math.cos(a)*0.4,0.38,Math.sin(a)*0.4,Math.cos(a)*0.5,Math.sin(a)*0.5));}
- g.add(plate(body,0.72,0.78,0.56,0,0.94,0));
- g.add(plate(org,0.78,0.12,0.62,0,1.36,0));
- g.add(plate(body,0.6,0.3,0.5,0,1.52,0));
- g.add(plate(dark,0.5,0.34,0.08,0,1.02,0.3));
- g.add(plate(glow(0xff5a4e,2.8),0.36,0.07,0.04,0,1.1,0.35));
- g.add(mesh(sph(0.09),glow(0xff2e2e,2.8),0,0.86,0.34));
- const ring=mesh(new THREE.TorusGeometry(0.58,0.033,10,40),glow(0xff3d5e,2),0,0.98,0);
- ring.rotation.x=Math.PI/2;g.add(ring);
- for(const s of[-1,1]){const gun=mesh(cyl(0.05,0.06,0.62),dark,s*0.46,1.04,0.36);
-  gun.rotation.x=Math.PI/2;g.add(gun);
-  g.add(mesh(sph(0.055),glow(0xff5a4e,2.2),s*0.46,1.04,0.68));
-  g.add(plate(body,0.14,0.5,0.4,s*0.44,0.8,0));
-  g.add(plate(org,0.05,0.42,0.34,s*0.52,0.8,0));} // side trim decals
- for(let i=0;i<4;i++)g.add(plate(dark,0.09,0.16,0.05,-0.27+i*0.18,0.62,0.3));
- const cannon=mesh(cyl(0.11,0.14,1.05,12),dark,0.62,1.28,0.3);cannon.rotation.x=Math.PI/2.15;g.add(cannon);
- g.add(mesh(sph(0.1),glow(0xff2e2e,2.8),0.62,1.42,0.78)); // one huge cannon arm
- for(let i=0;i<5;i++){const sp=mesh(new THREE.ConeGeometry(0.07,0.44,7),org,-0.36+i*0.18,1.86,-0.1);
-  sp.rotation.x=-0.35;g.add(sp);} // crown spikes
- for(const sd of[-1,1]){g.add(plate(dark,0.24,0.3,1.0,sd*0.52,0.16,0)); // side tracks
-  for(let i=0;i<4;i++){const w=mesh(cyl(0.1,0.1,0.07,12),org,sd*0.65,0.14,-0.36+i*0.24);
-   w.rotation.z=Math.PI/2;g.add(w);}
-  g.add(mesh(cyl(0.06,0.08,0.55,10),dark,sd*0.3,1.75,-0.28)); // exhaust stacks
-  g.add(mesh(sph(0.07),glow(0xff8a3d,2),sd*0.3,2.06,-0.28));}
- for(let i=0;i<3;i++)g.add(plate(i%2?body:org,0.62,0.16,0.07,0,1.24-i*0.2,0.33)); // fortress front shield rows
- for(let i=0;i<5;i++)g.add(plate(dark,0.07,0.3,0.05,-0.28+i*0.14,0.66,0.32)); // vent grille
- return g;
-}
-function artillery(){
- const g=new THREE.Group(),body=M(0x373244,0.36,0.86),dark=M(0x211d2a,0.6,0.75),
-  pink=M(0x7e2a4c,0.42,0.72,0.35);
- g.add(plate(body,0.84,0.26,0.98,0,0.16,0));
- for(const s of[-1,1]){g.add(plate(dark,0.22,0.34,1.04,s*0.4,0.18,0));
-  for(let i=0;i<4;i++){const w=mesh(cyl(0.11,0.11,0.06,14),M(0x4a3444,0.5,0.8),s*0.52,0.13,-0.36+i*0.24);
+function sentinel(){ // fortress mech: dome, shield disc, tracks, crown spikes
+ const g=new THREE.Group(),body=M(0x5a687c,0.34,0.88),dark=M(0x283242,0.55,0.8),
+  org=M(0xb44a2c,0.38,0.7,0.45);
+ for(const s of[-1,1]){const tr=mesh(cap(0.17,0.62),dark,s*0.46,0.18,0);
+  tr.rotation.x=Math.PI/2;g.add(tr);                                    // rounded tracks
+  for(let i=0;i<4;i++){const w=mesh(cyl(0.1,0.1,0.07,16),org,s*0.6,0.16,-0.34+i*0.23);
    w.rotation.z=Math.PI/2;g.add(w);}}
- g.add(mesh(cyl(0.38,0.46,0.44,10),body,0,0.54,0));
- g.add(plate(pink,0.6,0.14,0.5,0,0.8,-0.08));
- for(const s of[-1,1]){const tube=mesh(cyl(0.11,0.14,1.2,14),dark,s*0.19,1.12,0.12);
-  tube.rotation.x=-0.85;g.add(tube);
-  const muzzle=mesh(cyl(0.13,0.13,0.16,14),dark,s*0.19,1.5,0.5);muzzle.rotation.x=-0.85;g.add(muzzle);
-  g.add(mesh(sph(0.11),glow(0xff3d7e,2.4),s*0.19,1.56,0.55));}
- g.add(plate(body,0.38,0.34,0.34,0,0.8,-0.34));
- g.add(plate(glow(0xff3d7e,3),0.24,0.06,0.04,0,0.86,0.3));
- const ant=mesh(cyl(0.014,0.014,0.7),dark,0.3,1.2,-0.4);ant.rotation.z=-0.2;g.add(ant);
- g.add(mesh(sph(0.045),glow(0xff3d7e,2.6),0.37,1.54,-0.4));
- for(let i=0;i<3;i++){const shell=mesh(cyl(0.055,0.07,0.34,10),M(0x8a6a3a,0.45,0.8),-0.34+i*0.16,0.42,-0.42);
-  shell.rotation.x=0.25;g.add(shell);
-  g.add(mesh(sph(0.05),glow(0xff3d7e,1.8),-0.34+i*0.16,0.58,-0.46));}
- const tube3=mesh(cyl(0.07,0.09,1.35,12),dark,0.44,1.3,-0.05);tube3.rotation.x=-0.6;tube3.rotation.z=-0.22;g.add(tube3);
- g.add(mesh(sph(0.085),glow(0xff3d7e,2.6),0.58,1.82,0.32)); // asymmetric third mortar
- for(const sx of[-0.42,0.42]){const sp=mesh(new THREE.ConeGeometry(0.08,0.5,7),pink,sx,0.72,0.42);
-  sp.rotation.x=0.7;g.add(sp);}
- for(const sd of[-1,1]){const leg=mesh(cyl(0.045,0.045,0.95,8),dark,sd*0.72,0.3,-0.42);
-  leg.rotation.z=sd*0.85;g.add(leg);
-  g.add(plate(dark,0.34,0.07,0.34,sd*1.05,0.04,-0.42));} // stabilizer legs
- g.add(plate(pink,0.7,0.08,0.08,0,0.34,0.52));
- for(let i=0;i<4;i++){const sh2=mesh(cyl(0.06,0.075,0.42,10),M(0xa87c3a,0.42,0.85),0.52,0.55,-0.3+i*0.2);
-  sh2.rotation.x=0.15;g.add(sh2);} // side ammo rack
- for(const sd of[-1,1])g.add(plate(pink,0.06,0.4,0.8,sd*0.56,0.62,0)); // side armor skirts
+ g.add(ell(body,0.42,0.46,0.36,0,0.88,0));                              // rounded hull
+ g.add(shell(org,0.44,0.22,0,1.18,0,2.6));
+ const dome=ell(body,0.3,0.26,0.28,0,1.44,0);g.add(dome);
+ g.add(ell(glow(0xff5a4e,3),0.17,0.035,0.03,0,1.48,0.27));              // eye band
+ g.add(ell(glow(0xff2e2e,2.8),0.07,0.07,0.04,0,0.92,0.37));
+ const shield=ell(M(0x8a4a34,0.4,0.8,0.2),0.4,0.52,0.06,-0.52,0.92,0.3,0,0.35);g.add(shield);
+ g.add(ell(glow(0xff8a3d,1.8),0.04,0.42,0.03,-0.56,0.92,0.37,0,0.35));
+ const cannon=mesh(cyl(0.09,0.13,1.0,16),dark,0.56,1.16,0.34);cannon.rotation.x=Math.PI/2.15;g.add(cannon);
+ g.add(ell(glow(0xff2e2e,2.8),0.08,0.08,0.05,0.56,1.3,0.8));
+ const ring=mesh(tor(0.52,0.03),glow(0xff3d5e,2),0,0.94,0);ring.rotation.x=Math.PI/2;g.add(ring);
+ for(let i=0;i<5;i++){const sp=mesh(cone(0.06,0.4,9),org,-0.3+i*0.15,1.82,-0.08);
+  sp.rotation.x=-0.35;g.add(sp);}                                       // crown spikes
+ for(const s of[-1,1]){g.add(mesh(cyl(0.05,0.07,0.5,12),dark,s*0.26,1.66,-0.26));
+  g.add(ell(glow(0xff8a3d,2.2),0.055,0.055,0.055,s*0.26,1.94,-0.26));}  // exhausts
+ for(let i=0;i<4;i++)g.add(ell(dark,0.04,0.12,0.03,-0.2+i*0.13,0.62,0.34)); // vents
  return g;
 }
-function commander(){
- const g=new THREE.Group(),body=M(0x35304c,0.34,0.88),dark=M(0x211c33,0.55,0.8),
-  pur=M(0x5c4390,0.4,0.75,0.4);
- g.add(mesh(cyl(0.16,0.38,1.05,10),body,0,0.6,0));
- g.add(mesh(new THREE.TorusGeometry(0.34,0.035,10,32),pur,0,0.32,0)).children;
- const skirt=mesh(new THREE.TorusGeometry(0.34,0.035,10,32),pur,0,0.32,0);
- skirt.rotation.x=Math.PI/2;g.add(skirt);
- g.add(plate(body,0.62,0.56,0.44,0,1.34,0));
- g.add(plate(pur,0.5,0.36,0.09,0,1.38,0.24,-0.08));
- g.add(mesh(sph(0.22),body,0,1.82,0));
- g.add(plate(dark,0.3,0.2,0.1,0,1.78,0.16));
- g.add(plate(glow(0xe08aff,3.2),0.3,0.07,0.04,0,1.84,0.22));
- g.add(plate(pur,0.06,0.2,0.36,0,2.04,-0.02));
+function artillery(){ // tripod mortar: round tanks, triple tubes, ammo orbs
+ const g=new THREE.Group(),body=M(0x524a66,0.36,0.86),dark=M(0x2a2438,0.6,0.75),
+  pink=M(0xa83a66,0.4,0.72,0.4);
+ for(let i=0;i<3;i++){const a=i/3*Math.PI*2+0.5;
+  g.add(seg(dark,0.055,[Math.cos(a)*0.24,0.62,Math.sin(a)*0.24],[Math.cos(a)*0.72,0.06,Math.sin(a)*0.72]));
+  g.add(ell(dark,0.14,0.05,0.14,Math.cos(a)*0.76,0.04,Math.sin(a)*0.76));} // tripod feet
+ g.add(ell(body,0.4,0.34,0.38,0,0.72,0));                               // round hull
+ g.add(shell(pink,0.42,0.18,0,0.92,0,2.6));
+ for(const s of[-1,1]){const tube=mesh(cyl(0.1,0.14,1.15,16),dark,s*0.18,1.22,0.14);
+  tube.rotation.x=-0.85;g.add(tube);
+  const muz=mesh(cyl(0.13,0.13,0.16,16),pink,s*0.18,1.58,0.52);muz.rotation.x=-0.85;g.add(muz);
+  g.add(ell(glow(0xff3d7e,2.6),0.09,0.09,0.05,s*0.18,1.64,0.58));
+  g.add(ell(body,0.17,0.26,0.17,s*0.44,0.66,-0.1));                     // side tanks
+  g.add(ell(glow(0xff3d7e,2),0.05,0.12,0.03,s*0.58,0.66,0.02));}
+ const tube3=mesh(cyl(0.065,0.09,1.3,14),dark,0.42,1.38,-0.05);
+ tube3.rotation.x=-0.6;tube3.rotation.z=-0.22;g.add(tube3);
+ g.add(ell(glow(0xff3d7e,2.8),0.07,0.07,0.05,0.56,1.88,0.3));
+ g.add(ell(glow(0xff3d7e,3),0.13,0.035,0.03,0,0.82,0.38));              // eye band
+ for(let i=0;i<4;i++)g.add(ell(M(0xc9a44d,0.42,0.85),0.07,0.11,0.07,-0.3+i*0.2,0.42,0.36)); // shells
+ const ant=mesh(cyl(0.012,0.012,0.66,8),dark,0.3,1.3,-0.36);ant.rotation.z=-0.2;g.add(ant);
+ g.add(ell(glow(0xff3d7e,2.8),0.04,0.04,0.04,0.37,1.62,-0.36));
+ return g;
+}
+function commander(){ // tall robed elite: cone cloak, halo, staff, crown fins
+ const g=new THREE.Group(),body=M(0x4e4470,0.4,0.8),dark=M(0x2a2342,0.55,0.8),
+  pur=M(0x7a5ab0,0.38,0.75,0.45);
+ const cloakPts=[new THREE.Vector2(0.42,0.02),new THREE.Vector2(0.34,0.5),
+  new THREE.Vector2(0.24,1.0),new THREE.Vector2(0.27,1.34)];
+ const cloak=mesh(new THREE.LatheGeometry(cloakPts,24),M(0x3a2a5e,0.8,0.25),0,0,0);
+ cloak.scale.z=0.85;g.add(cloak);
+ const hem=mesh(tor(0.4,0.03),pur,0,0.1,0);hem.rotation.x=Math.PI/2;hem.scale.set(1,0.85,1);g.add(hem);
+ g.add(ell(body,0.3,0.34,0.24,0,1.42,0));                               // chest
+ g.add(shell(pur,0.32,0.3,0,1.46,0,2.3));
+ g.add(ell(glow(0xc44dff,3),0.09,0.09,0.05,0,1.46,0.26));               // core
+ g.add(ell(M(0xd8c8e8,0.6,0.2),0.15,0.19,0.16,0,1.9,0.01));             // pale mask face
+ g.add(ell(glow(0xe08aff,3.4),0.1,0.028,0.02,0,1.94,0.16));             // visor eyes
+ g.add(ell(dark,0.05,0.08,0.04,0,1.78,0.14));                           // mask mouth grille
  for(const s of[-1,1]){
-  const p=mesh(sph(0.23),pur,s*0.45,1.58,0);p.scale.set(1.05,0.72,1.05);g.add(p);
-  g.add(limb(dark,0.075,0.46,s*0.54,1.1,0.06,s*0.22));
-  g.add(mesh(sph(0.085),dark,s*0.62,0.82,0.14));
-  const ant=mesh(cyl(0.015,0.015,0.95),dark,s*0.27,2.3,-0.09);ant.rotation.z=s*-0.35;g.add(ant);
-  g.add(mesh(sph(0.055),glow(0xc44dff,3),s*0.43,2.74,-0.09));
- }
- g.add(mesh(sph(0.125),glow(0xc44dff,3),0,1.38,0.3));
- const halo=mesh(new THREE.TorusGeometry(0.46,0.025,10,44),glow(0xc44dff,2.2),0,2.14,0);
+  g.add(ell(pur,0.17,0.13,0.17,s*0.36,1.62,0));                         // pauldrons
+  g.add(seg(dark,0.06,[s*0.4,1.56,0.02],[s*0.54,1.14,0.14]));           // arms
+  for(let i=0;i<3;i++){const claw=mesh(cone(0.035,0.4,9),pur,s*0.54+(i-1)*0.09,0.86,0.24);
+   claw.rotation.x=2.5;claw.rotation.z=s*0.2;g.add(claw);}              // long claws
+  const fin=ell(pur,0.035,0.26,0.14,s*0.16,2.14,-0.04,0,0,s*-0.32);g.add(fin); // crown fins
+  const ant=mesh(cyl(0.012,0.012,0.85,8),dark,s*0.22,2.34,-0.08);ant.rotation.z=s*-0.32;g.add(ant);
+  g.add(ell(glow(0xc44dff,3),0.045,0.045,0.045,s*0.36,2.74,-0.08));}
+ const halo=mesh(tor(0.4,0.022),glow(0xc44dff,2.4),0,2.22,0);
  halo.rotation.x=Math.PI/2.4;g.add(halo);
- for(const s of[-1,1]){const cape=plate(M(0x2a1450,0.8,0.3),0.3,1.05,0.05,s*0.24,0.86,-0.3,0.14,0,s*0.1);
-  g.add(cape);g.add(plate(pur,0.3,0.06,0.06,s*0.26,0.36,-0.38,0.14,0,s*0.1));} // command cape panels
- for(const s of[-1,1])for(let i=0;i<3;i++){const claw=mesh(new THREE.ConeGeometry(0.05,0.55,7),pur,
-   s*0.62+(i-1)*0.13,0.52,0.3);claw.rotation.x=2.4;claw.rotation.z=s*0.25;g.add(claw);} // long claw hands
- const staff=mesh(cyl(0.035,0.045,2.5,10),dark,0.78,1.25,0.34);staff.rotation.z=0.1;g.add(staff); // command staff
- g.add(mesh(sph(0.14),glow(0xe08aff,3),0.9,2.56,0.34));
- const staffRing=mesh(new THREE.TorusGeometry(0.24,0.03,10,32),pur,0.9,2.56,0.34);
- staffRing.rotation.y=0.6;g.add(staffRing);
- for(const sd of[-1,1]){const fin=plate(pur,0.07,0.5,0.34,sd*0.2,2.1,-0.05,0,0,sd*-0.35);g.add(fin);} // crown fins
- for(let i=0;i<4;i++){const sp=mesh(new THREE.ConeGeometry(0.06,0.42,7),pur,0,1.62-i*0.3,-0.3-i*0.04);
-  sp.rotation.x=-0.8;g.add(sp);} // spine spikes
+ const staff=mesh(cyl(0.028,0.04,2.4,12),dark,0.68,1.2,0.3);staff.rotation.z=0.08;g.add(staff);
+ g.add(ell(glow(0xe08aff,3.2),0.11,0.13,0.11,0.78,2.48,0.3));
+ const sRing=mesh(tor(0.2,0.026),pur,0.78,2.48,0.3);sRing.rotation.y=0.6;g.add(sRing);
+ for(let i=0;i<4;i++){const sp=mesh(cone(0.05,0.38,9),pur,0,1.66-i*0.3,-0.28-i*0.03);
+  sp.rotation.x=-0.8;g.add(sp);}                                        // spine spikes
  return g;
 }
 function core(){
- const g=new THREE.Group(),body=M(0x241e30,0.36,0.92),dark=M(0x151020,0.55,0.85),
+ const g=new THREE.Group(),body=M(0x342a48,0.36,0.9),dark=M(0x1e1830,0.55,0.85),
   pink=M(0xff2e63,0.32,0.65,0.6);
- g.add(mesh(cyl(0.6,0.82,0.38,10),dark,0,0.2,0));
- const base=mesh(new THREE.TorusGeometry(0.72,0.045,10,40),pink,0,0.42,0);
- base.rotation.x=Math.PI/2;g.add(base);
- g.add(mesh(cyl(0.32,0.5,1.6,10),body,0,1.2,0));
+ g.add(mesh(cyl(0.55,0.78,0.36,14),dark,0,0.2,0));
+ const base=mesh(tor(0.68,0.045),pink,0,0.42,0);base.rotation.x=Math.PI/2;g.add(base);
+ const towerPts=[new THREE.Vector2(0.48,0.36),new THREE.Vector2(0.36,1.1),
+  new THREE.Vector2(0.3,1.8),new THREE.Vector2(0.38,2.0)];
+ g.add(mesh(new THREE.LatheGeometry(towerPts,20),body,0,0,0));
  for(let i=0;i<4;i++){const a=i*Math.PI/2+0.4;
-  g.add(plate(pink,0.09,1.2,0.09,Math.cos(a)*0.4,1.15,Math.sin(a)*0.4));}
- g.add(mesh(sph(0.46,28),glow(0xff2e63,2.1),0,2.34,0));
- g.add(mesh(sph(0.22,22),glow(0xffffff,2.8),0,2.34,0.34));
- g.add(plate(dark,0.7,0.16,0.5,0,2.86,0));
- for(let i=0;i<3;i++){const ring=mesh(new THREE.TorusGeometry(0.78+i*0.24,0.038,10,52),
+  g.add(ell(pink,0.045,0.55,0.045,Math.cos(a)*0.38,1.15,Math.sin(a)*0.38));}
+ g.add(ell(glow(0xff2e63,2.1),0.46,0.46,0.46,0,2.34,0));
+ g.add(ell(glow(0xffffff,2.8),0.2,0.2,0.14,0,2.34,0.36));
+ g.add(ell(dark,0.36,0.09,0.28,0,2.84,0));
+ for(let i=0;i<3;i++){const ring=mesh(tor(0.78+i*0.24,0.038),
    i===1?glow(0xd8b36a,1.6):pink,0,2.34,0);
   ring.rotation.x=Math.PI/2+i*0.42;ring.rotation.y=i*0.7;ring.name='coreRing'+i;g.add(ring);}
  for(let i=0;i<6;i++){const a=i*Math.PI/3;
-  const fin=plate(body,0.09,1.0,0.34,Math.cos(a)*0.68,0.82,Math.sin(a)*0.68,0,-a,Math.cos(a)*0.25);
+  const fin=ell(body,0.05,0.5,0.18,Math.cos(a)*0.64,0.82,Math.sin(a)*0.64,0,-a,Math.cos(a)*0.25);
   g.add(fin);
-  g.add(mesh(sph(0.05),glow(0xff2e63,2.4),Math.cos(a)*0.78,1.34,Math.sin(a)*0.78));}
+  g.add(ell(glow(0xff2e63,2.4),0.045,0.045,0.045,Math.cos(a)*0.74,1.34,Math.sin(a)*0.74));}
  for(let i=0;i<8;i++){const a=i*Math.PI/4;
-  const shard=mesh(new THREE.ConeGeometry(0.11,0.52,6),pink,Math.cos(a)*1.15,2.34+Math.sin(i*2.2)*0.3,Math.sin(a)*1.15);
+  const shard=mesh(cone(0.1,0.5,8),pink,Math.cos(a)*1.12,2.34+Math.sin(i*2.2)*0.3,Math.sin(a)*1.12);
   shard.rotation.z=Math.cos(a)*1.2;shard.rotation.x=-Math.sin(a)*1.2;shard.name='coreRing'+(i%3);g.add(shard);}
  return g;
 }
